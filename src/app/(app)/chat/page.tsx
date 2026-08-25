@@ -1,0 +1,139 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { requireProfile } from "@/lib/auth";
+import { timeAgo } from "@/lib/time";
+import type { MessageRow, ProfileRow } from "@/lib/database.types";
+import { Avatar } from "@/components/Avatar";
+import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
+import { BlankRecord, Record, ScreenHeader } from "@/components/ui/Record";
+import { ButtonLink } from "@/components/ui/Button";
+
+export const metadata: Metadata = { title: "Chat" };
+
+type Participant = {
+  thread_id: string;
+  user_id: string;
+  profile: Pick<ProfileRow, "id" | "username" | "avatar_url" | "rank" | "is_verified"> | null;
+};
+
+export default async function ChatListPage() {
+  const { supabase, user } = await requireProfile();
+
+  const { data: mine } = await supabase
+    .from("chat_participants")
+    .select("thread_id")
+    .eq("user_id", user.id);
+
+  const threadIds = (mine ?? []).map((row) => row.thread_id);
+
+  if (threadIds.length === 0) {
+    return (
+      <div className="max-w-3xl">
+        <ScreenHeader kicker="Threads" title="Chat" />
+        <BlankRecord
+          title="No conversations yet"
+          body="A thread opens as soon as you accept a request, or someone accepts yours. That's where you swap IGNs and sort out the lobby."
+          action={<ButtonLink href="/browse">Browse squads</ButtonLink>}
+        />
+      </div>
+    );
+  }
+
+  const [{ data: participantRows }, { data: messageRows }] = await Promise.all([
+    supabase
+      .from("chat_participants")
+      .select(
+        "thread_id, user_id, profile:profiles!chat_participants_user_id_fkey(id, username, avatar_url, rank, is_verified)",
+      )
+      .in("thread_id", threadIds),
+    supabase
+      .from("messages")
+      .select("*")
+      .in("thread_id", threadIds)
+      .order("created_at", { ascending: false })
+      .limit(200),
+  ]);
+
+  const participants = (participantRows ?? []) as unknown as Participant[];
+  const messages = (messageRows ?? []) as MessageRow[];
+
+  const lastByThread = new Map<string, MessageRow>();
+  for (const message of messages) {
+    if (!lastByThread.has(message.thread_id)) {
+      lastByThread.set(message.thread_id, message);
+    }
+  }
+
+  const threads = threadIds
+    .map((threadId) => ({
+      threadId,
+      others: participants.filter(
+        (row) => row.thread_id === threadId && row.user_id !== user.id,
+      ),
+      last: lastByThread.get(threadId),
+    }))
+    .sort((a, b) => {
+      const at = a.last ? Date.parse(a.last.created_at) : 0;
+      const bt = b.last ? Date.parse(b.last.created_at) : 0;
+      return bt - at;
+    });
+
+  return (
+    <div>
+      <ScreenHeader kicker="Threads" title="Chat" subtitle="Squads and opponents you've matched with." />
+
+      <ul className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+        {threads.map(({ threadId, others, last }, index) => {
+          return (
+            <li key={threadId}>
+              <Link href={`/chat/${threadId}`} className="block">
+                <Record hover deal={index * 80} className="p-4 pl-5">
+                  <div className="flex items-center gap-3">
+                    <span className="flex -space-x-2">
+                      {others.slice(0, 3).map((row) => (
+                        <Avatar
+                          key={row.user_id}
+                          url={row.profile?.avatar_url}
+                          username={row.profile?.username}
+                          size={36}
+                        />
+                      ))}
+                    </span>
+
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-2 font-display text-body font-bold text-paper">
+                        {others.length === 0 && "Empty thread"}
+                        {others.map((row) => (
+                          <span
+                            key={row.user_id}
+                            className="inline-flex items-center gap-1"
+                          >
+                            {row.profile?.username ?? "unknown"}
+                            {row.profile?.is_verified && <VerifiedSeal size={13} />}
+                          </span>
+                        ))}
+                      </span>
+                      <span className="mt-1 block truncate text-caption text-muted">
+                        {last ? last.content : "No messages yet — say hi."}
+                      </span>
+                    </span>
+
+                    {last && (
+                      <span
+                        suppressHydrationWarning
+                        className="shrink-0 font-mono text-micro text-faint"
+                      >
+                        {timeAgo(last.created_at)}
+                      </span>
+                    )}
+                  </div>
+                </Record>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

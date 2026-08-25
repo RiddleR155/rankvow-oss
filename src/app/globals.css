@@ -1,26 +1,448 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ===========================================================================
+   RANKVOW — "Player Dossier"
+
+   A deliberate break from the card-and-blur look. The metaphor here is a
+   printed combat record: clipped ID-card corners, a coloured rank spine down
+   the left edge of every record, monospace data rows with dotted leaders, and
+   huge display type for the one number that matters.
+
+   Ink-black paper, one electric violet for everything interactive, gold kept
+   exclusively for the verified stamp.
+=========================================================================== */
+@theme {
+  /* Paper stock */
+  --color-ink: #08080c;
+  --color-ink-800: #0e0e15;
+  --color-ink-700: #16161f;
+  --color-ink-600: #1e1e2a;
+  --color-line: #262633;
+  --color-line-soft: #1a1a24;
+
+  /* Type */
+  --color-paper: #f4f4f7;
+  --color-muted: #9a9aae;
+  --color-faint: #5f5f73;
+
+  /* One interactive accent */
+  --color-accent: #8b5cf6;
+  --color-accent-lite: #c4b5fd;
+  --color-accent-deep: #6d28d9;
+  --color-accent-ink: #12061f;
+
+  /* The stamp — gold, and only ever the stamp */
+  --color-seal: #ffc53d;
+  --color-seal-deep: #c99a2e;
+
+  --color-danger: #ff5d5d;
+  --color-positive: #3ddc97;
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 0.95rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.05rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.6rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.8rem;
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.4rem;
+  --text-mega: 3.5rem;
+  --text-mega--line-height: 3.2rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  background-color: var(--color-ink);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * The page is printed stock, not a flat fill: a fine engineering grid, a wash
+ * of violet at the top-left, and a grain layer over everything.
+ */
+body {
+  min-height: 100dvh;
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 8% -8%, rgba(139, 92, 246, 0.16), transparent 62%),
+    radial-gradient(ellipse 60% 40% at 100% 8%, rgba(196, 181, 253, 0.06), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    56px 56px,
+    56px 56px;
+  background-attachment: fixed;
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  overscroll-behavior-y: none;
+}
+
+/* Grain. Sits above the grid, below all content. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-lite);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-paper);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   THE RECORD — the signature surface. An ID card with the top-right corner
+   cut away and a rank spine running down the left edge.
+--------------------------------------------------------------------------- */
+.record {
+  --notch: 18px;
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(30, 30, 42, 0.9), rgba(14, 14, 21, 0.95));
+  border: 1px solid var(--color-line);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--notch)) 0,
+    100% var(--notch),
+    100% 100%,
+    0 100%
+  );
+  transition:
+    transform 220ms cubic-bezier(0.22, 0.8, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/* The cut edge gets its own hairline, so the notch reads as deliberate. */
+.record::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc(var(--notch) * 1.42);
+  height: 1px;
+  background: var(--color-line);
+  transform-origin: top right;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.record-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow:
+    0 18px 44px -20px rgba(0, 0, 0, 0.9),
+    0 0 34px -14px rgba(139, 92, 246, 0.55);
+}
+
+/* Rank spine: a vertical bar down the left edge, coloured per tier. */
+.spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    var(--spine-color, var(--color-accent)),
+    transparent
+  );
+}
+
+/* A quieter inset panel for grouped data. */
+.slab {
+  background: rgba(8, 8, 12, 0.65);
+  border: 1px solid var(--color-line-soft);
+  border-left: 2px solid var(--color-accent);
+}
+
+/* ---------------------------------------------------------------------------
+   SPEC ROWS — monospace key/value with dotted leaders, like a datasheet.
+--------------------------------------------------------------------------- */
+.spec {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0.02em;
+}
+
+.spec-key {
+  color: var(--color-faint);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.spec-dots {
+  flex: 1;
+  height: 0;
+  border-bottom: 1px dotted var(--color-line);
+  transform: translateY(-0.2em);
+  min-width: 1rem;
+}
+
+.spec-val {
+  color: var(--color-paper);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   MOTION
+--------------------------------------------------------------------------- */
+@keyframes rv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.rise {
+  animation: rv-rise 420ms cubic-bezier(0.2, 0.8, 0.28, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Records slide in from the left edge, like cards being dealt. */
+@keyframes rv-deal {
+  from {
+    opacity: 0;
+    transform: translateX(-18px) rotate(-0.6deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+.deal {
+  animation: rv-deal 460ms cubic-bezier(0.2, 0.85, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Sheen: a diagonal light sweep across a button on hover. */
+.sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.sheen::before {
+  content: "";
+  position: absolute;
+  inset: -60% -20%;
+  z-index: -1;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 62%
+  );
+  transform: translateX(-120%);
+  transition: transform 620ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.sheen:hover::before {
+  transform: translateX(120%);
+}
+
+/* The stamp breathes. */
+@keyframes rv-stamp-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(255, 197, 61, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(255, 197, 61, 0.75));
+  }
+}
+
+.stamp-breathe {
+  animation: rv-stamp-breathe 2.8s ease-in-out infinite;
+}
+
+/* The stamp landing when a verification is approved. */
+@keyframes rv-stamp-hit {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-16deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.stamp-hit {
+  animation: rv-stamp-hit 520ms cubic-bezier(0.3, 1.4, 0.4, 1) both;
+}
+
+/* Skeleton sweep. */
+@keyframes rv-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background-image: linear-gradient(
+    90deg,
+    rgba(139, 92, 246, 0.05) 25%,
+    rgba(139, 92, 246, 0.18) 37%,
+    rgba(139, 92, 246, 0.05) 63%
+  );
+  background-size: 200% 100%;
+  animation: rv-sweep 1.5s linear infinite;
+  border-radius: 2px;
+}
+
+/* Slow drift for the ambient wash panels. */
+@keyframes rv-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.1);
+  }
+}
+
+.drift {
+  animation: rv-drift var(--dur, 30s) ease-in-out infinite;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Marketing headline reveal. */
+@keyframes rv-wipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.wipe {
+  animation: rv-wipe 900ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ---------------------------------------------------------------------------
+   RANK INTENSITY — the top of a ladder is treated like foil.
+--------------------------------------------------------------------------- */
+.rank-low {
+  color: var(--color-paper);
+}
+
+.rank-mid {
+  color: var(--color-paper);
+  text-shadow: 0 0 18px rgba(139, 92, 246, 0.35);
+}
+
+.rank-high {
+  background-image: linear-gradient(100deg, #f4f4f7, #c4b5fd 55%, #8b5cf6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(139, 92, 246, 0.45));
+}
+
+/* Elite ranks get a slow moving foil, not a static gradient. */
+@keyframes rv-foil {
+  to {
+    background-position: 220% center;
+  }
+}
+
+.rank-elite {
+  background-image: linear-gradient(
+    100deg,
+    #c4b5fd,
+    #f4f4f7 22%,
+    #8b5cf6 45%,
+    #f4f4f7 68%,
+    #c4b5fd 90%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rv-foil 5s linear infinite;
+  filter: drop-shadow(0 0 16px rgba(139, 92, 246, 0.6));
+}
+
+.reticle-active,
+.reticle-active * {
+  cursor: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .deal,
+  .wipe,
+  .drift,
+  .stamp-breathe,
+  .stamp-hit,
+  .skeleton,
+  .rank-elite {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+
+  .record-hover:hover {
+    transform: none;
+  }
+
+  .sheen::before {
+    display: none;
+  }
 }

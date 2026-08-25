@@ -1,36 +1,262 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rankvow
 
-## Getting Started
+**Verified rank. Real squad.**
 
-First, run the development server:
+A PWA that helps verified players in Lahore find rank-appropriate people to
+play with. Rank in this community is an unreliable signal — boosting is common
+and normalised — so every rank on Rankvow is checked against a screenshot by a
+human before it earns a seal.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Two games, two different mechanics on shared infrastructure:
+
+- **Apex Legends** — squad finding. Listings carry a slot count, mic matters
+  mid-match, and one listing can fill with several people in a group thread.
+- **Tekken 8** — 1v1 opponent finding. No slot count, mic is optional and only
+  for arranging a set, and one accept closes the listing.
+
+Next.js (App Router) · Supabase (Postgres, Auth, Storage, Realtime) · Tailwind CSS · Vercel.
+
+---
+
+## The loop this MVP delivers
+
+```
+Sign up → build profile → submit rank screenshot → (admin approves)
+→ Verified ✓ → post or browse LFG listings → request to join
+→ get accepted → chat in real time → squad plays off-platform
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Nothing else. See [Scope](#scope) below.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Setup
 
-## Learn More
+### 1. Create the Supabase project
 
-To learn more about Next.js, take a look at the following resources:
+1. Create a project at [supabase.com](https://supabase.com) (free tier is enough).
+2. Open **SQL Editor** and run, in order:
+   - `supabase/migrations/0001_init.sql` — tables, enums, indexes
+   - `supabase/migrations/0002_rls.sql` — functions, triggers, RLS, storage, realtime
+   - `supabase/migrations/0003_tekken.sql` — second game, game-aware rank ladders
+   - `supabase/migrations/0004_stale_posts.sql` — retires listings after a game switch
+   - `supabase/migrations/0005_verify_any_game.sql` — verify either game, one pending each
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   All five are idempotent, so re-running them is safe.
+3. Under **Authentication → Providers → Email**, decide whether to require email
+   confirmation. For testing with throwaway addresses, turning it off makes the
+   loop faster; the signup screen handles both cases.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 2. Point the app at it
 
-## Deploy on Vercel
+```bash
+cp .env.example .env.local
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from
+**Project Settings → API**. The login screen tells you plainly if this step is
+missing.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 3. Run it
+
+```bash
+npm install && npm run dev
+```
+
+### 4. Make yourself the admin
+
+Sign up and finish onboarding first, then run this in the SQL editor — it is the
+only manual step, and it is deliberately manual:
+
+```sql
+update public.profiles set is_admin = true where username = 'your_username';
+```
+
+A **Queue** item appears in the navigation. That is the verification review
+screen.
+
+### 5. Deploy
+
+Import the repo on Vercel, add the same two environment variables, and deploy.
+Auto-deploy on push works out of the box — no build configuration needed.
+
+---
+
+## How the trust model actually holds
+
+The verified seal is the whole product, so it is enforced in the database rather
+than in the UI:
+
+- **`is_verified` and `is_admin` are not user-writable.** RLS is row-level, not
+  column-level, so a `before update` trigger on `profiles` reverts both columns
+  on any self-update. A user who calls the API directly still cannot verify
+  themselves.
+- **Editing your own rank clears your seal.** The screenshot on file no longer
+  proves the rank being displayed, so the same trigger sets `is_verified` back
+  to false.
+- **Only an admin can review.** `review_verification()` checks `is_admin()`
+  before it writes. Approving sets the seal, the displayed rank *and* the
+  profile's game — a submission carries its own game, and `profiles_rank_valid`
+  checks the rank against `main_game`, so the two have to move together.
+- **Verification is chosen per game, not inherited.** The verify form asks
+  which game you are proving before anything else, and one submission per game
+  may be pending at a time.
+- **Posting requires a submitted verification for that same game.** The insert
+  policy on `lfg_posts` requires a `rank_verifications` row whose `game`
+  matches. Approval is *not* required — this nudges adoption without
+  hard-blocking new players — but an Apex screenshot never unlocks Tekken
+  listings.
+- **Switching your main game clears the seal on your *current* rank**, for the
+  same reason changing your rank does — but it does not erase what you already
+  proved. Credibility is per game: `getCredentials()` reads every approved
+  `rank_verifications` row (latest per game), so a profile shows a verified
+  Apex rank and a verified Tekken rank side by side, and an older Apex listing
+  keeps showing its author's verified Apex rank after they move to Tekken.
+- **Chat is participant-only**, enforced by a `security definer` helper so the
+  policy can check membership without recursing on itself.
+- **Rank screenshots are private.** They live in a non-public bucket and are
+  shown through short-lived signed URLs to their owner and the admin, nobody
+  else.
+
+Two server-side functions do the multi-row work atomically:
+`accept_lfg_response()` (flip the request, find-or-create the thread, add both
+participants, close the listing when the squad is full) and
+`review_verification()`.
+
+## Design
+
+The app runs at two deliberately different energy levels.
+
+**Marketing surfaces** — landing, signup, login. Cinematic and loud: a
+full-bleed animated backdrop, a reticle cursor, staggered entrance motion, glow
+on the hero. This is the only place that gets to show off.
+
+The background is an **original looping video** — radar sweep, ping rings,
+particle field, perspective HUD grid, in navy and amber. Apex and Tekken
+footage belongs to EA/Respawn and Bandai Namco; using it on a live product is a
+real legal exposure, and a wallpaper site is not a commercial licence. So the
+loop is computed from scratch by `scripts/generate-hero-video.mjs`, which
+evaluates each frame as a distance field and pipes raw RGB straight into
+ffmpeg:
+
+```bash
+npm run video
+```
+
+That writes `public/media/hero-loop.{webm,mp4}` plus a poster frame. Every
+animation completes a whole number of cycles across the 8-second loop, so it
+repeats with no seam. Reduced-motion visitors and browsers that refuse autoplay
+get the poster, which is the same artwork.
+
+Note that `/media` is excluded from the auth proxy: the login page's video is
+fetched by a logged-out visitor, so anything under it must bypass the redirect
+or the browser gets HTML where it expected a video.
+
+The reticle cursor (`components/marketing/Reticle.tsx`) mounts only on
+`(hover: hover) and (pointer: fine)` and only when the visitor has not asked for
+reduced motion. It is never mounted inside the app shell — verification upload
+and chat are precision work where a replaced cursor is a liability.
+
+**Product surfaces** — everything behind the login. Calm, clear, low
+cognitive load. Someone here is trying to get something done, not be
+entertained. Marketing-page intensity must not leak across that boundary.
+
+- **Ink-black paper, one electric violet.** Page `#08080C`, surfaces `#0E0E15`
+  / `#16161F`, rules `#262633`, text `#F4F4F7` / `#9A9AAE`. Violet `#8B5CF6`
+  carries brand, buttons, links, tabs and active states.
+- **The record is the signature surface.** Every card is an ID card: the
+  top-right corner is cut away with `clip-path`, a hairline traces the cut, and
+  a tier-coloured spine runs down the left edge. Buttons and chips carry the
+  same clipped corners, so the shape language is consistent everywhere.
+- **Three typefaces with distinct jobs.** Space Grotesk for display and ranks,
+  Inter for prose, JetBrains Mono for every label, kicker, tag and datasheet
+  row. The mono is what gives the screens their instrument-readout voice.
+- **Datasheet rows, not chip soup.** Availability, range, voice and language
+  are monospace key/value pairs with dotted leaders (`.spec`), which reads far
+  denser and more deliberate than a pile of pills.
+- **Rank intensity is meaningful.** Plain, then a glow, then a static foil
+  gradient, then a *moving* foil at the very top of each ladder. Apex turns up
+  at Platinum and peaks at Master/Predator; Tekken at the Ruler tiers, peaking
+  from Tekken King up. See `rankIntensity()` in `src/lib/ranks.ts`.
+- **The stamp stays gold.** Everything interactive is violet, so gold is
+  unmistakably the trust marker. It is drawn as a rubber-stamp impression —
+  a broken ring around a rotated plate — breathes on a ~2.8s cycle, and hits
+  the page with a scale-and-rotate when a verification is approved.
+- **The shell is full-bleed.** The nav rail sits against the left edge like a
+  real sidebar; the content column takes everything left over, capped at
+  `max-w-7xl` and centred. Centring the *whole* shell used to leave a dead
+  gutter beside the rail.
+- **Screens use the width they are given.** Listings, chat threads and the
+  admin queue tile into two columns from `lg` and three from `2xl`; profile and
+  verify split into a main column plus a rail (credentials, account, review
+  status). Forms stay a readable centred column rather than stretching.
+- **Motion on every screen.** Sections rise 14px on load; records *deal* in
+  from the left, 80ms apart; the game tabs slide a marker between positions;
+  buttons take a diagonal light sweep on hover; loading states are sweeping
+  skeletons shaped like real records.
+
+## Layout
+
+```
+src/app/(auth)/          login, signup
+src/app/onboarding/      one-time profile setup
+src/app/(app)/           the app shell + navigation
+  browse/                LFG listings and filters
+  create/                post a listing
+  requests/              incoming and outgoing join requests
+  chat/[threadId]/       realtime thread
+  profile/               own profile + edit
+  u/[username]/          someone else's profile
+  verify/                submit a rank screenshot, see status
+  admin/                 verification queue (admin only)
+src/components/          design system + shared UI
+src/lib/                 supabase clients, auth helpers, ranks, types
+supabase/migrations/     the schema — source of truth
+```
+
+### Cards must never blend post data with live profile data
+
+A listing card reads from two sources, and mixing them is how a Tekken rank
+once appeared on an Apex card:
+
+- `post.game`, `post.min_rank`, `post.max_rank` — frozen at creation, always
+  correct for that listing
+- `profile.rank`, `profile.is_verified` — live, and tied to whatever game the
+  poster plays *now*
+
+`LfgCard` therefore shows the poster's rank and seal only while
+`profile.main_game === post.game`. On top of that, switching your main game
+retires your open listings for the old one (`0004_stale_posts.sql`), because
+that listing is dead anyway — you are not looking for an Apex squad any more.
+
+`src/lib/ranks.ts` and the two-argument `rank_index(game, rank)` SQL function in
+`0003_tekken.sql` must stay in lockstep: browse filtering uses generated
+`min_rank_idx` / `max_rank_idx` columns derived from that function.
+
+Tekken reshuffles its ranked ladder between seasons. Only tier **names** are
+stored — never point thresholds — so a season change means editing
+`TEKKEN_RANKS` in `src/lib/ranks.ts` and the matching array in the SQL function,
+and nothing else.
+
+## Scripts
+
+```bash
+npm run dev      # dev server
+npm run build    # production build (also typechecks)
+npm run lint     # eslint
+npm run icons    # regenerate PWA icons from the ping mark
+npm run video    # re-render the hero loop (needs the ffmpeg-static dev dep)
+```
+
+## Scope
+
+Deliberately excluded, and not to be added without a decision to widen the
+product: content feed or clips, likes/comments/follows, communities or servers,
+voice or video, teammate ratings, multiple games in the UI, AI match scoring,
+tournaments, automated rank checking via API, notification infrastructure, and
+payments.
+
+Adding Tekken 8 meant a second game inside the existing loop. It did not
+reopen scope on anything else, and a third game would be the same shape: a new
+rank ladder, a new entry in `GAMES`, and whatever mechanic differences that
+game genuinely needs — never a generic form with irrelevant fields greyed out.
