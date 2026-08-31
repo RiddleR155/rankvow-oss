@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 
 import { requireProfile } from "@/lib/auth";
 import { getCredentials } from "@/lib/credentials";
+import { isBlocked } from "@/lib/safety";
+import { SafetyMenu } from "@/components/SafetyMenu";
 import type { ProfileRow } from "@/lib/database.types";
 import { ProfileView } from "@/components/ProfileView";
 import { Record, ScreenHeader } from "@/components/ui/Record";
@@ -31,8 +33,9 @@ export default async function PublicProfilePage({
   if (!data) notFound();
 
   const profile = data as ProfileRow;
-  const credentials = await getCredentials(supabase, profile.id);
   const isSelf = profile.id === user.id;
+  const credentials = await getCredentials(supabase, profile.id);
+  const blocked = isSelf ? false : await isBlocked(supabase, user.id, profile.id);
 
   return (
     <div>
@@ -48,11 +51,27 @@ export default async function PublicProfilePage({
       />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <ProfileView profile={profile} />
-        {credentials.length > 0 && (
-          <Record className="p-5 pl-6" spineColor="var(--color-seal)">
-            <Credentials credentials={credentials} currentGame={profile.main_game} />
-          </Record>
-        )}
+        <div className="space-y-5">
+          {credentials.length > 0 && (
+            <Record className="p-5 pl-6" spineColor="var(--color-seal)">
+              <Credentials credentials={credentials} currentGame={profile.main_game} />
+            </Record>
+          )}
+
+          {!isSelf && (
+            <Record className="p-5 pl-6">
+              <p className="font-mono text-micro tracking-[0.28em] text-faint uppercase">
+                Safety
+              </p>
+              <SafetyMenu
+                userId={profile.id}
+                username={profile.username}
+                context="profile"
+                isBlocked={blocked}
+              />
+            </Record>
+          )}
+        </div>
       </div>
     </div>
   );

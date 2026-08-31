@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { requireProfile } from "@/lib/auth";
+import { getBlockedIds } from "@/lib/safety";
+import { SafetyMenu } from "@/components/SafetyMenu";
 import type { MessageRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
@@ -47,6 +49,7 @@ export default async function ChatThreadPage({
 
   const participants = (participantRows ?? []) as unknown as Participant[];
   const others = participants.filter((row) => row.user_id !== user.id);
+  const blocked = await getBlockedIds(supabase, user.id);
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col">
@@ -100,6 +103,14 @@ export default async function ChatThreadPage({
         </div>
       </header>
 
+      {/* Somebody in this thread is blocked — no new messages can pass. */}
+      {others.some((row) => blocked.has(row.user_id)) && (
+        <p className="mb-4 border border-danger/50 border-l-2 border-l-danger bg-danger/10 px-3.5 py-2.5 font-mono text-micro text-danger">
+          You have blocked someone in this thread. Unblock them from their
+          profile to carry on talking.
+        </p>
+      )}
+
       <ChatThread
         threadId={threadId}
         currentUserId={user.id}
@@ -114,6 +125,17 @@ export default async function ChatThreadPage({
           ]),
         )}
       />
+
+      {others.length === 1 && (
+        <div className="mt-8">
+          <SafetyMenu
+            userId={others[0].user_id}
+            username={others[0].profile?.username ?? null}
+            context="chat"
+            isBlocked={blocked.has(others[0].user_id)}
+          />
+        </div>
+      )}
     </div>
   );
 }

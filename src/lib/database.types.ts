@@ -9,6 +9,34 @@ export type VerificationStatus = "pending" | "approved" | "rejected";
 export type LfgMode = "ranked" | "casual";
 export type LfgStatus = "open" | "filled" | "expired";
 export type ResponseStatus = "pending" | "accepted" | "declined";
+export type ReportReason =
+  | "harassment"
+  | "cheating"
+  | "fake_rank"
+  | "spam"
+  | "impersonation"
+  | "other";
+export type ReportStatus = "open" | "actioned" | "dismissed";
+
+export type BlockRow = {
+  blocker_id: string;
+  blocked_id: string;
+  created_at: string;
+};
+
+export type ReportRow = {
+  id: string;
+  reporter_id: string;
+  reported_id: string;
+  reason: ReportReason;
+  detail: string | null;
+  context: string | null;
+  status: ReportStatus;
+  reviewed_by: string | null;
+  review_note: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+};
 
 export type ProfileRow = {
   id: string;
@@ -156,6 +184,22 @@ export type Database = {
           Relationship<"chat_participants_user_id_fkey", "user_id", "profiles">,
         ]
       >;
+      blocks: Table<
+        BlockRow,
+        Pick<BlockRow, "blocker_id" | "blocked_id"> & Partial<BlockRow>,
+        [
+          Relationship<"blocks_blocker_id_fkey", "blocker_id", "profiles">,
+          Relationship<"blocks_blocked_id_fkey", "blocked_id", "profiles">,
+        ]
+      >;
+      reports: Table<
+        ReportRow,
+        Pick<ReportRow, "reporter_id" | "reported_id" | "reason"> & Partial<ReportRow>,
+        [
+          Relationship<"reports_reporter_id_fkey", "reporter_id", "profiles">,
+          Relationship<"reports_reported_id_fkey", "reported_id", "profiles">,
+        ]
+      >;
       messages: Table<
         MessageRow,
         Pick<MessageRow, "thread_id" | "sender_id" | "content"> &
@@ -192,6 +236,12 @@ export type Database = {
         Args: { p_response_id: string };
         Returns: undefined;
       };
+      is_blocked: { Args: { a: string; b: string }; Returns: boolean };
+      thread_has_block: { Args: { tid: string; uid: string }; Returns: boolean };
+      review_report: {
+        Args: { p_report_id: string; p_status: ReportStatus; p_note?: string };
+        Returns: undefined;
+      };
     };
     Enums: {
       platform_type: PlatformType;
@@ -199,6 +249,8 @@ export type Database = {
       lfg_mode: LfgMode;
       lfg_status: LfgStatus;
       response_status: ResponseStatus;
+      report_reason: ReportReason;
+      report_status: ReportStatus;
     };
     CompositeTypes: { [_ in never]: never };
   };

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { requireAdmin } from "@/lib/auth";
 import { SCREENSHOTS_BUCKET } from "@/lib/constants";
@@ -24,6 +25,11 @@ export default async function AdminPage() {
     .order("submitted_at", { ascending: true });
 
   const rows = pending ?? [];
+
+  const { count: openReports } = await supabase
+    .from("reports")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "open");
 
   const withUrls = await Promise.all(
     rows.map(async (row) => {
@@ -51,6 +57,13 @@ export default async function AdminPage() {
         title="Verification queue"
         subtitle={`${rows.length} waiting for review`}
       />
+
+      <p className="mb-6 font-mono text-micro tracking-wide text-faint uppercase">
+        <Link href="/admin/reports" className="text-accent-lite hover:underline">
+          Reports
+        </Link>{" "}
+        · {openReports ?? 0} open
+      </p>
 
       {withUrls.length === 0 ? (
         <BlankRecord

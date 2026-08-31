@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { requireProfile } from "@/lib/auth";
+import { getBlockedIds } from "@/lib/safety";
 import { timeAgo } from "@/lib/time";
 import type { MessageRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
@@ -56,6 +57,9 @@ export default async function ChatListPage() {
   ]);
 
   const participants = (participantRows ?? []) as unknown as Participant[];
+  // A blocked person should not linger in the list, even though RLS already
+  // stops any new message passing between you.
+  const blocked = await getBlockedIds(supabase, user.id);
   const messages = (messageRows ?? []) as MessageRow[];
 
   const lastByThread = new Map<string, MessageRow>();
@@ -71,8 +75,12 @@ export default async function ChatListPage() {
       others: participants.filter(
         (row) => row.thread_id === threadId && row.user_id !== user.id,
       ),
+      hasBlocked: participants.some(
+        (row) => row.thread_id === threadId && blocked.has(row.user_id),
+      ),
       last: lastByThread.get(threadId),
     }))
+    .filter((thread) => !thread.hasBlocked)
     .sort((a, b) => {
       const at = a.last ? Date.parse(a.last.created_at) : 0;
       const bt = b.last ? Date.parse(b.last.created_at) : 0;
