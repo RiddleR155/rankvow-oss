@@ -17,6 +17,17 @@ import { Backdrop } from "@/components/ui/Backdrop";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Every credential is set large — a card is a list of achievements, and
+ * demoting one game to a footnote misrepresents somebody who plays both. Size
+ * only steps down to keep long ranks (God of Destruction II) on one line.
+ */
+function rankSize(count: number, rank: string): string {
+  const long = rank.length > 15;
+  if (count === 1) return long ? "text-display sm:text-mega" : "text-mega";
+  return long ? "text-title sm:text-display" : "text-display";
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<"/p/[username]">): Promise<Metadata> {
@@ -25,14 +36,16 @@ export async function generateMetadata({
 
   if (!card) return { title: "Card not found" };
 
-  const top = card.credentials[0];
-  const description = `${card.username} is verified ${top.rank} in ${top.game} on Rankvow — rank checked by a human, not self-declared.`;
+  const summary = card.credentials
+    .map((credential) => `${credential.rank} in ${credential.game}`)
+    .join(", ");
+  const description = `${card.username} is verified ${summary} on Rankvow — rank checked by a human, not self-declared.`;
 
   return {
-    title: `${card.username} — verified ${top.rank}`,
+    title: `${card.username} — verified ${card.credentials[0].rank}`,
     description,
     openGraph: {
-      title: `${card.username} · verified ${top.rank}`,
+      title: `${card.username} · verified on Rankvow`,
       description,
       type: "profile",
     },
@@ -53,7 +66,8 @@ export default async function PublicCardPage({ params }: PageProps<"/p/[username
 
   if (!card) notFound();
 
-  const top = card.credentials[0];
+  const count = card.credentials.length;
+  const newest = card.credentials[0];
 
   return (
     <>
@@ -64,12 +78,15 @@ export default async function PublicCardPage({ params }: PageProps<"/p/[username
           <Logo />
         </Link>
 
-        <Record className="rise p-6 pl-7" spineColor={tierColor(top.game, top.rank)}>
+        <Record
+          className="rise p-6 pl-7"
+          spineColor={tierColor(newest.game, newest.rank)}
+        >
           <div className="flex items-start gap-4">
             <Avatar url={card.avatarUrl} username={card.username} size={64} />
             <div className="min-w-0 flex-1">
               <p className="font-mono text-micro tracking-[0.28em] text-faint uppercase">
-                Verified player
+                Verified in {count} {count === 1 ? "game" : "games"}
               </p>
               <p className="mt-1 truncate font-display text-title leading-tight font-bold text-paper">
                 {card.username}
@@ -78,63 +95,48 @@ export default async function PublicCardPage({ params }: PageProps<"/p/[username
             <VerifiedSeal size={40} />
           </div>
 
-          <div className="mt-7 border-t border-line pt-6">
-            <p className="font-mono text-micro tracking-[0.28em] text-faint uppercase">
-              {top.game}
-            </p>
-            <p
-              className={clsx(
-                "mt-1.5 font-display text-mega leading-none font-bold tracking-tight tabular",
-                rankIntensityClass(top.game, top.rank),
-              )}
-            >
-              {top.rank}
-            </p>
-          </div>
-
-          {card.credentials.length > 1 && (
-            <div className="mt-6 space-y-2 border-t border-line pt-5">
-              <p className="font-mono text-micro tracking-[0.28em] text-faint uppercase">
-                Also verified in
-              </p>
-              {card.credentials.slice(1).map((credential) => (
-                <div
-                  key={credential.game}
-                  className="flex items-center gap-3 border border-line bg-ink/50 px-3 py-2"
-                  style={
-                    {
-                      borderLeftWidth: 2,
-                      borderLeftColor: tierColor(credential.game, credential.rank),
-                    } as CSSProperties
-                  }
-                >
-                  <GameGlyph game={credential.game} size={14} className="text-faint" />
-                  <span className="font-mono text-micro tracking-[0.14em] text-muted uppercase">
-                    {credential.game}
-                  </span>
+          {/* One block per game, each at full weight. */}
+          <div className="mt-7 space-y-6 border-t border-line pt-6">
+            {card.credentials.map((credential) => (
+              <div
+                key={credential.game}
+                className="border-l-2 pl-4"
+                style={
+                  {
+                    borderLeftColor: tierColor(credential.game, credential.rank),
+                  } as CSSProperties
+                }
+              >
+                <p className="flex items-center gap-2 font-mono text-micro tracking-[0.28em] text-faint uppercase">
+                  <GameGlyph game={credential.game} size={13} />
+                  {credential.game}
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
                   <span
                     className={clsx(
-                      "ml-auto font-display text-body font-bold tabular",
+                      "font-display leading-none font-bold tracking-tight tabular",
+                      rankSize(count, credential.rank),
                       rankIntensityClass(credential.game, credential.rank),
                     )}
                   >
                     {credential.rank}
                   </span>
-                  <VerifiedSeal size={14} breathe={false} />
+                  <VerifiedSeal size={22} breathe={false} />
                 </div>
-              ))}
-            </div>
-          )}
+                {credential.verifiedAt && (
+                  <p
+                    suppressHydrationWarning
+                    className="mt-2 font-mono text-micro tracking-wide text-faint uppercase"
+                  >
+                    confirmed {timeAgo(credential.verifiedAt)}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
 
-          <div className="slab mt-6 space-y-1.5 px-3 py-2.5">
+          <div className="slab mt-7 space-y-1.5 px-3 py-2.5">
             <Spec label="Checked by">A person, against a screenshot</Spec>
-            <Spec label="Confirmed">
-              {top.verifiedAt ? (
-                <span suppressHydrationWarning>{timeAgo(top.verifiedAt)}</span>
-              ) : (
-                "—"
-              )}
-            </Spec>
             <Spec label="On Rankvow since">
               {new Date(card.memberSince).getFullYear()}
             </Spec>

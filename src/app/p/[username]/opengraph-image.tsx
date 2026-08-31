@@ -56,9 +56,13 @@ export default async function Image({
     );
   }
 
-  const top = card.credentials[0];
-  const spine = tierColor(top.game, top.rank);
-  const elite = rankIntensity(top.game, top.rank) === "elite";
+  const count = card.credentials.length;
+  const newest = card.credentials[0];
+
+  // Every game gets the same treatment; only the type size steps down as more
+  // credentials have to share the poster.
+  const rankSize = count === 1 ? 116 : count === 2 ? 78 : 56;
+  const gap = count === 1 ? 0 : 28;
 
   return new ImageResponse(
     (
@@ -70,67 +74,46 @@ export default async function Image({
           background: INK,
           backgroundImage:
             "radial-gradient(circle at 12% 0%, rgba(139,92,246,0.30), transparent 55%)",
-          padding: 64,
+          padding: 60,
         }}
       >
-        {/* The spine, at poster scale. */}
-        <div style={{ width: 10, background: spine, marginRight: 48 }} />
+        <div
+          style={{
+            width: 10,
+            background: tierColor(newest.game, newest.rank),
+            marginRight: 44,
+          }}
+        />
 
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div
-              style={{
-                fontSize: 22,
-                letterSpacing: 8,
-                color: ACCENT,
-                textTransform: "uppercase",
-              }}
-            >
-              Rankvow · verified player
-            </div>
-          </div>
-
           <div
             style={{
-              fontSize: 64,
-              fontWeight: 700,
-              color: PAPER,
-              marginTop: 18,
-              letterSpacing: -1,
-            }}
-          >
-            {card.username}
-          </div>
-
-          <div
-            style={{
-              fontSize: 24,
-              letterSpacing: 6,
-              color: FAINT,
+              fontSize: 21,
+              letterSpacing: 8,
+              color: ACCENT,
               textTransform: "uppercase",
-              marginTop: 40,
             }}
           >
-            {top.game}
+            {`Rankvow · verified in ${count} ${count === 1 ? "game" : "games"}`}
           </div>
 
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 28,
-              marginTop: 8,
+              gap: 22,
+              marginTop: 14,
             }}
           >
             <div
               style={{
-                fontSize: 116,
+                fontSize: 58,
                 fontWeight: 700,
-                color: elite ? "#C4B5FD" : PAPER,
-                letterSpacing: -3,
+                color: PAPER,
+                letterSpacing: -1,
               }}
             >
-              {top.rank}
+              {card.username}
             </div>
 
             {/* The stamp: a rotated plate inside a ring. */}
@@ -139,50 +122,76 @@ export default async function Image({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 84,
-                height: 84,
+                width: 66,
+                height: 66,
                 borderRadius: 999,
                 border: `4px solid ${GOLD}`,
               }}
             >
               <div
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: 46,
-                  height: 46,
+                  width: 36,
+                  height: 36,
                   transform: "rotate(45deg)",
                   border: `4px solid ${GOLD}`,
-                  borderRadius: 6,
+                  borderRadius: 5,
                 }}
               />
             </div>
           </div>
 
-          <div style={{ display: "flex", marginTop: "auto", gap: 40 }}>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontSize: 18, letterSpacing: 4, color: FAINT }}>
-                CHECKED BY
-              </span>
-              <span style={{ fontSize: 26, color: MUTED, marginTop: 6 }}>
-                A person, against a screenshot
-              </span>
-            </div>
-
-            {card.credentials.length > 1 && (
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: 18, letterSpacing: 4, color: FAINT }}>
-                  ALSO VERIFIED IN
-                </span>
-                <span style={{ fontSize: 26, color: MUTED, marginTop: 6 }}>
-                  {card.credentials
-                    .slice(1)
-                    .map((c) => `${c.game} ${c.rank}`)
-                    .join("  ·  ")}
-                </span>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap,
+              marginTop: 34,
+            }}
+          >
+            {card.credentials.slice(0, 3).map((credential) => (
+              <div
+                key={credential.game}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  borderLeft: `4px solid ${tierColor(credential.game, credential.rank)}`,
+                  paddingLeft: 22,
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 21,
+                    letterSpacing: 6,
+                    color: FAINT,
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {credential.game}
+                </div>
+                <div
+                  style={{
+                    fontSize: rankSize,
+                    fontWeight: 700,
+                    letterSpacing: -2,
+                    color:
+                      rankIntensity(credential.game, credential.rank) === "elite"
+                        ? "#C4B5FD"
+                        : PAPER,
+                  }}
+                >
+                  {credential.rank}
+                </div>
               </div>
-            )}
+            ))}
+          </div>
+
+          <div style={{ display: "flex", marginTop: "auto", flexDirection: "column" }}>
+            <span style={{ fontSize: 17, letterSpacing: 4, color: FAINT }}>
+              CHECKED BY
+            </span>
+            <span style={{ fontSize: 24, color: MUTED, marginTop: 6 }}>
+              A person, against a screenshot
+            </span>
           </div>
         </div>
       </div>
