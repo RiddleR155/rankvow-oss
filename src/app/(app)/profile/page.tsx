@@ -9,6 +9,7 @@ import { Record, ScreenHeader, Spec } from "@/components/ui/Record";
 import { ButtonLink } from "@/components/ui/Button";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
+import { ShareCard } from "@/components/ShareCard";
 
 export const metadata: Metadata = { title: "Your profile" };
 
@@ -61,6 +62,13 @@ export default async function ProfilePage() {
               </ButtonLink>
             </div>
           </Record>
+
+          {/* Only verified players have a card worth sharing. */}
+          {credentials.length > 0 && profile.username && (
+            <Record className="p-5 pl-6" spineColor="var(--color-accent)">
+              <ShareCard username={profile.username} />
+            </Record>
+          )}
 
           <Record className="p-5 pl-6">
             <p className="font-mono text-micro tracking-[0.28em] text-faint uppercase">

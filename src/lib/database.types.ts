@@ -252,6 +252,18 @@ export type Database = {
       };
       is_blocked: { Args: { a: string; b: string }; Returns: boolean };
       shares_thread: { Args: { a: string; b: string }; Returns: boolean };
+      public_card: {
+        Args: { p_username: string };
+        Returns: {
+          username: string;
+          avatar_url: string | null;
+          main_game: string;
+          member_since: string;
+          game: string;
+          rank: string;
+          verified_at: string | null;
+        }[];
+      };
       thread_has_block: { Args: { tid: string; uid: string }; Returns: boolean };
       review_report: {
         Args: { p_report_id: string; p_status: ReportStatus; p_note?: string };
