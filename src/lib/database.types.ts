@@ -17,6 +17,17 @@ export type ReportReason =
   | "impersonation"
   | "other";
 export type ReportStatus = "open" | "actioned" | "dismissed";
+export type MatchVerdict = "matched" | "below";
+
+export type MatchConfirmationRow = {
+  id: string;
+  thread_id: string;
+  rater_id: string;
+  rated_id: string;
+  game: string;
+  verdict: MatchVerdict;
+  created_at: string;
+};
 
 export type SquadNightRow = {
   id: string;
@@ -211,6 +222,19 @@ export type Database = {
           Relationship<"chat_participants_user_id_fkey", "user_id", "profiles">,
         ]
       >;
+      match_confirmations: Table<
+        MatchConfirmationRow,
+        Pick<
+          MatchConfirmationRow,
+          "thread_id" | "rater_id" | "rated_id" | "game" | "verdict"
+        > &
+          Partial<MatchConfirmationRow>,
+        [
+          Relationship<"match_confirmations_thread_id_fkey", "thread_id", "chat_threads">,
+          Relationship<"match_confirmations_rater_id_fkey", "rater_id", "profiles">,
+          Relationship<"match_confirmations_rated_id_fkey", "rated_id", "profiles">,
+        ]
+      >;
       squad_nights: Table<
         SquadNightRow,
         Pick<SquadNightRow, "game" | "title" | "starts_at" | "ends_at"> &
@@ -284,6 +308,25 @@ export type Database = {
       };
       is_blocked: { Args: { a: string; b: string }; Returns: boolean };
       shares_thread: { Args: { a: string; b: string }; Returns: boolean };
+      credential_standing: {
+        Args: { p_user_id: string; p_game: string };
+        Returns: { matched_count: number; below_count: number }[];
+      };
+      disputed_credentials: {
+        Args: { p_threshold?: number };
+        Returns: {
+          user_id: string;
+          username: string | null;
+          game: string;
+          rank: string | null;
+          matched_count: number;
+          below_count: number;
+        }[];
+      };
+      revoke_credential: {
+        Args: { p_user_id: string; p_game: string; p_note?: string };
+        Returns: undefined;
+      };
       public_card: {
         Args: { p_username: string };
         Returns: {
@@ -310,6 +353,7 @@ export type Database = {
       response_status: ResponseStatus;
       report_reason: ReportReason;
       report_status: ReportStatus;
+      match_verdict: MatchVerdict;
     };
     CompositeTypes: { [_ in never]: never };
   };

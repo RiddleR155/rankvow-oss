@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { getBlockedIds } from "@/lib/safety";
 import { getHandles, hasAnyHandle } from "@/lib/handles";
+import { getMyVerdicts, readyToConfirm } from "@/lib/confirmations";
+import { MatchConfirm } from "@/components/MatchConfirm";
 import { SafetyMenu } from "@/components/SafetyMenu";
 import type { MessageRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
@@ -29,7 +31,9 @@ export default async function ChatThreadPage({
   // RLS returns nothing unless the viewer is a participant.
   const { data: thread } = await supabase
     .from("chat_threads")
-    .select("id, lfg_post_id, post:lfg_posts!chat_threads_lfg_post_id_fkey(game)")
+    .select(
+      "id, created_at, lfg_post_id, post:lfg_posts!chat_threads_lfg_post_id_fkey(game)",
+    )
     .eq("id", threadId)
     .maybeSingle();
 
@@ -63,6 +67,13 @@ export default async function ChatThreadPage({
 
   const game =
     (thread as unknown as { post: { game: string } | null }).post?.game ?? null;
+
+  // Only worth asking once there has been time to actually play.
+  const askable =
+    game !== null && !anyBlocked && readyToConfirm(thread.created_at as string);
+  const myVerdicts = askable
+    ? await getMyVerdicts(supabase, threadId, user.id)
+    : new Map<string, never>();
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col">
@@ -162,6 +173,19 @@ export default async function ChatThreadPage({
           ]),
         )}
       />
+
+      {askable &&
+        others.map((row) => (
+          <MatchConfirm
+            key={row.user_id}
+            threadId={threadId}
+            ratedId={row.user_id}
+            username={row.profile?.username ?? null}
+            game={game}
+            rank={row.profile?.rank ?? null}
+            existing={myVerdicts.get(row.user_id)}
+          />
+        ))}
 
       {others.length === 1 && (
         <div className="mt-8">

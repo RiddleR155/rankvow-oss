@@ -46,8 +46,9 @@ Nothing else. See [Scope](#scope) below.
    - `supabase/migrations/0008_handles.sql` — contact handles, revealed on match
    - `supabase/migrations/0009_public_card.sql` — the public credential card
    - `supabase/migrations/0010_squad_nights.sql` — scheduled play windows
+   - `supabase/migrations/0011_match_confirmations.sql` — post-match confirmation
 
-   All ten are idempotent, so re-running them is safe.
+   All eleven are idempotent, so re-running them is safe.
 3. Under **Authentication → Providers → Email**, decide whether to require email
    confirmation. For testing with throwaway addresses, turning it off makes the
    loop faster; the signup screen handles both cases.
@@ -120,9 +121,22 @@ than in the UI:
   because RLS cannot hide columns, and are readable only by somebody who shares
   a chat thread with you — i.e. a match — and is not blocked.
 
-None of this catches boosting: a boosted account's rank is genuinely real, so
-no screenshot check can see it. That needs post-match confirmation from the
-people who played with them, which is not built yet.
+None of the above catches boosting: a boosted account's rank is genuinely real,
+so no screenshot check can ever see it. The one place boosting becomes visible
+is when the person actually plays — which is what post-match confirmation asks
+about.
+
+- **One private question, two options.** An hour after a thread opens, each
+  side is asked whether the other played at their rank. Deliberately not a
+  rating: no stars, no score, nothing public. RLS shows an answer to its author
+  and to admins, never to the person it is about, because a visible verdict
+  makes the honest answer the socially expensive one.
+- **Only verified players can answer**, only about somebody they actually
+  shared a thread with, once per thread.
+- **Nothing is revoked automatically.** Three friends could otherwise collude
+  to strip a rival's seal. Two distinct verified dissenters raise a player in
+  `/admin/standing`; a person still decides. Counts are of distinct raters, so
+  repeat games with one person cannot move the number.
 - **Posting requires a submitted verification for that same game.** The insert
   policy on `lfg_posts` requires a `rank_verifications` row whose `game`
   matches. Approval is *not* required — this nudges adoption without

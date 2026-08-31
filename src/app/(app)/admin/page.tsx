@@ -65,6 +65,10 @@ export default async function AdminPage() {
         · {openReports ?? 0} open ·{" "}
         <Link href="/admin/nights" className="text-accent-lite hover:underline">
           Squad nights
+        </Link>{" "}
+        ·{" "}
+        <Link href="/admin/standing" className="text-accent-lite hover:underline">
+          Disputed
         </Link>
       </p>
 
