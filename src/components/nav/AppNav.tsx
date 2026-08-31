@@ -7,6 +7,7 @@ import type { ComponentType } from "react";
 import { clsx } from "@/lib/clsx";
 import { Logo } from "@/components/Logo";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
+import { OnlineCount } from "@/components/presence/OnlineCount";
 import {
   AdminIcon,
   BrowseIcon,
@@ -117,6 +118,8 @@ export function SideNav({
           );
         })}
       </div>
+
+      <OnlineCount />
     </nav>
   );
 }

@@ -7,6 +7,7 @@ import { formatRankRange, isSquadGame } from "@/lib/ranks";
 import { timeAgo } from "@/lib/time";
 import type { LfgPostRow, LfgResponseRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
+import { WithOnlineDot } from "@/components/presence/OnlineDot";
 import { RankReadout } from "@/components/RankReadout";
 import { GameChip } from "@/components/GameMark";
 import { BlankRecord, Divider, Record, ScreenHeader } from "@/components/ui/Record";
@@ -124,11 +125,13 @@ export default async function RequestsPage() {
               <li key={row.id}>
                 <Record hover deal={index * 80} className="p-4 pl-5">
                   <div className="flex items-center gap-2.5">
-                    <Avatar
-                      url={row.responder?.avatar_url}
-                      username={row.responder?.username}
-                      size={32}
-                    />
+                    <WithOnlineDot userId={row.responder?.id}>
+                      <Avatar
+                        url={row.responder?.avatar_url}
+                        username={row.responder?.username}
+                        size={32}
+                      />
+                    </WithOnlineDot>
                     <Link
                       href={`/u/${row.responder?.username ?? ""}`}
                       className="truncate font-display text-body text-paper transition-colors hover:text-accent-lite"
@@ -216,11 +219,13 @@ export default async function RequestsPage() {
               <li key={row.id}>
                 <Record hover deal={index * 80} className="p-4 pl-5">
                   <div className="flex items-center gap-2.5">
-                    <Avatar
-                      url={row.post?.owner?.avatar_url}
-                      username={row.post?.owner?.username}
-                      size={32}
-                    />
+                    <WithOnlineDot userId={row.post?.owner?.id}>
+                      <Avatar
+                        url={row.post?.owner?.avatar_url}
+                        username={row.post?.owner?.username}
+                        size={32}
+                      />
+                    </WithOnlineDot>
                     <Link
                       href={`/u/${row.post?.owner?.username ?? ""}`}
                       className="truncate font-display text-body text-paper transition-colors hover:text-accent-lite"

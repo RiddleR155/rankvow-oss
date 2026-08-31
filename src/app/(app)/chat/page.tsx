@@ -6,6 +6,7 @@ import { getBlockedIds } from "@/lib/safety";
 import { timeAgo } from "@/lib/time";
 import type { MessageRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
+import { WithOnlineDot } from "@/components/presence/OnlineDot";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
 import { BlankRecord, Record, ScreenHeader } from "@/components/ui/Record";
 import { ButtonLink } from "@/components/ui/Button";
@@ -100,12 +101,13 @@ export default async function ChatListPage() {
                   <div className="flex items-center gap-3">
                     <span className="flex -space-x-2">
                       {others.slice(0, 3).map((row) => (
-                        <Avatar
-                          key={row.user_id}
-                          url={row.profile?.avatar_url}
-                          username={row.profile?.username}
-                          size={36}
-                        />
+                        <WithOnlineDot key={row.user_id} userId={row.user_id}>
+                          <Avatar
+                            url={row.profile?.avatar_url}
+                            username={row.profile?.username}
+                            size={36}
+                          />
+                        </WithOnlineDot>
                       ))}
                     </span>
 

@@ -10,6 +10,7 @@ import { MatchConfirm } from "@/components/MatchConfirm";
 import { SafetyMenu } from "@/components/SafetyMenu";
 import type { MessageRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
+import { WithOnlineDot } from "@/components/presence/OnlineDot";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
 import { Record, Spec } from "@/components/ui/Record";
 import { HANDLE_FIELDS } from "@/lib/handles";
@@ -100,12 +101,13 @@ export default async function ChatThreadPage({
 
         <span className="flex -space-x-2">
           {others.map((row) => (
-            <Avatar
-              key={row.user_id}
-              url={row.profile?.avatar_url}
-              username={row.profile?.username}
-              size={36}
-            />
+            <WithOnlineDot key={row.user_id} userId={row.user_id}>
+              <Avatar
+                url={row.profile?.avatar_url}
+                username={row.profile?.username}
+                size={36}
+              />
+            </WithOnlineDot>
           ))}
         </span>
 

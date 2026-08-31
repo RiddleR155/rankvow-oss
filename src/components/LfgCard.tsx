@@ -5,6 +5,7 @@ import { formatRankRange, isSquadGame, rankIntensityClass, tierColor } from "@/l
 import { clsx } from "@/lib/clsx";
 import { timeAgo } from "@/lib/time";
 import { Avatar } from "@/components/Avatar";
+import { WithOnlineDot } from "@/components/presence/OnlineDot";
 import { RankReadout } from "@/components/RankReadout";
 import { GameGlyph } from "@/components/GameMark";
 import { Record, Slab, Spec, Tag } from "@/components/ui/Record";
@@ -73,7 +74,9 @@ export function LfgCard({
     <Record as="article" hover deal={deal} spineColor={spine} className="p-4 pl-5">
       {/* Identity strip */}
       <div className="flex items-center gap-2.5">
-        <Avatar url={poster?.avatar_url} username={poster?.username} size={34} />
+        <WithOnlineDot userId={poster?.id}>
+          <Avatar url={poster?.avatar_url} username={poster?.username} size={34} />
+        </WithOnlineDot>
         <div className="min-w-0">
           <Link
             href={`/u/${poster?.username ?? ""}`}

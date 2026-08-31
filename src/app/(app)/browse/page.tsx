@@ -4,6 +4,7 @@ import { requireProfile } from "@/lib/auth";
 import { credentialKey, getVerifiedRankMap } from "@/lib/credentials";
 import { getNextNight } from "@/lib/nights";
 import { SquadNightCard } from "@/components/SquadNightCard";
+import { OnlineNow } from "@/components/presence/OnlineNow";
 import { isGame, isSquadGame, rankIndex } from "@/lib/ranks";
 import type { ResponseStatus } from "@/lib/database.types";
 import { BlankRecord, ScreenHeader } from "@/components/ui/Record";
@@ -104,7 +105,9 @@ export default async function BrowsePage({ searchParams }: PageProps<"/browse">)
       />
 
       <div className="max-w-3xl">
-        {night && <SquadNightCard night={night} />}
+        <OnlineNow game={game} />
+
+      {night && <SquadNightCard night={night} />}
 
       <LfgFilters game={game} myRank={game === profile.main_game ? profile.rank : null} />
       </div>

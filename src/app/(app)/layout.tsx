@@ -2,6 +2,8 @@ import { requireProfile } from "@/lib/auth";
 import { BottomNav, SideNav } from "@/components/nav/AppNav";
 import { VerifyNudge } from "@/components/VerifyNudge";
 import { Backdrop } from "@/components/ui/Backdrop";
+import { PresenceProvider } from "@/components/presence/PresenceProvider";
+import { getBlockedIds } from "@/lib/safety";
 
 /**
  * Everything behind the nav is per-user. Pinned dynamic so a build without
@@ -28,12 +30,25 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     .limit(1)
     .maybeSingle();
 
+  const blocked = await getBlockedIds(supabase, user.id);
+
   return (
     /*
      * The shell itself is full-bleed: the nav rail sits against the left edge
      * like a real sidebar, and the content column takes everything left over.
      * Centring the whole shell used to leave a dead gutter beside the rail.
      */
+    <PresenceProvider
+      blockedIds={[...blocked]}
+      me={{
+        id: user.id,
+        username: profile.username,
+        avatarUrl: profile.avatar_url,
+        rank: profile.rank,
+        game: profile.main_game,
+        verified: profile.is_verified,
+      }}
+    >
     <div className="flex w-full">
       <Backdrop />
 
@@ -59,5 +74,6 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         isVerified={profile.is_verified}
       />
     </div>
+    </PresenceProvider>
   );
 }

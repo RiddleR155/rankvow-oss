@@ -226,6 +226,14 @@ entertained. Marketing-page intensity must not leak across that boundary.
   admin queue tile into two columns from `lg` and three from `2xl`; profile and
   verify split into a main column plus a rail (credentials, account, review
   status). Forms stay a readable centred column rather than stretching.
+- **Presence is the one live thing.** The product exists to help somebody find
+  people *tonight*, and nothing on screen used to suggest anybody was around.
+  A Supabase Realtime presence channel — ephemeral, no table, no writes —
+  drives a headcount in the rail, an "online now" panel on Browse filtered to
+  the current game, and a live dot on avatars in listings, requests and chat.
+  "Online" means *has the app open in front of them*: the tab going hidden
+  untracks after a minute and coming back re-tracks, because an LFG board where
+  half the green dots are asleep is worse than no dots at all.
 - **Motion on every screen.** Sections rise 14px on load; records *deal* in
   from the left, 80ms apart; the game tabs slide a marker between positions;
   buttons take a diagonal light sweep on hover; loading states are sweeping
