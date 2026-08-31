@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { requireProfile } from "@/lib/auth";
 import { credentialKey, getVerifiedRankMap } from "@/lib/credentials";
+import { getNextNight } from "@/lib/nights";
+import { SquadNightCard } from "@/components/SquadNightCard";
 import { isGame, isSquadGame, rankIndex } from "@/lib/ranks";
 import type { ResponseStatus } from "@/lib/database.types";
 import { BlankRecord, ScreenHeader } from "@/components/ui/Record";
@@ -84,6 +86,10 @@ export default async function BrowsePage({ searchParams }: PageProps<"/browse">)
 
   const filtered = Boolean(rank || when || mic || language);
 
+  // Density beats features on a young board: one scheduled window that people
+  // commit to in advance is worth more than any amount of filtering.
+  const night = await getNextNight(supabase, game, user.id);
+
   return (
     <div>
       <ScreenHeader
@@ -98,7 +104,9 @@ export default async function BrowsePage({ searchParams }: PageProps<"/browse">)
       />
 
       <div className="max-w-3xl">
-        <LfgFilters game={game} myRank={game === profile.main_game ? profile.rank : null} />
+        {night && <SquadNightCard night={night} />}
+
+      <LfgFilters game={game} myRank={game === profile.main_game ? profile.rank : null} />
       </div>
 
       {error && (

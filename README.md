@@ -44,8 +44,10 @@ Nothing else. See [Scope](#scope) below.
    - `supabase/migrations/0006_verification_challenge.sql` — proof-of-liveness + duplicate hashes
    - `supabase/migrations/0007_safety.sql` — blocking and reporting
    - `supabase/migrations/0008_handles.sql` — contact handles, revealed on match
+   - `supabase/migrations/0009_public_card.sql` — the public credential card
+   - `supabase/migrations/0010_squad_nights.sql` — scheduled play windows
 
-   All eight are idempotent, so re-running them is safe.
+   All ten are idempotent, so re-running them is safe.
 3. Under **Authentication → Providers → Email**, decide whether to require email
    confirmation. For testing with throwaway addresses, turning it off makes the
    loop faster; the signup screen handles both cases.

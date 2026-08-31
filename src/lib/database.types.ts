@@ -18,6 +18,24 @@ export type ReportReason =
   | "other";
 export type ReportStatus = "open" | "actioned" | "dismissed";
 
+export type SquadNightRow = {
+  id: string;
+  game: string;
+  title: string;
+  city: string;
+  starts_at: string;
+  ends_at: string;
+  note: string | null;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type SquadNightRsvpRow = {
+  night_id: string;
+  user_id: string;
+  created_at: string;
+};
+
 export type PlayerHandlesRow = {
   user_id: string;
   discord: string | null;
@@ -191,6 +209,20 @@ export type Database = {
         [
           Relationship<"chat_participants_thread_id_fkey", "thread_id", "chat_threads">,
           Relationship<"chat_participants_user_id_fkey", "user_id", "profiles">,
+        ]
+      >;
+      squad_nights: Table<
+        SquadNightRow,
+        Pick<SquadNightRow, "game" | "title" | "starts_at" | "ends_at"> &
+          Partial<SquadNightRow>,
+        [Relationship<"squad_nights_created_by_fkey", "created_by", "profiles">]
+      >;
+      squad_night_rsvps: Table<
+        SquadNightRsvpRow,
+        Pick<SquadNightRsvpRow, "night_id" | "user_id"> & Partial<SquadNightRsvpRow>,
+        [
+          Relationship<"squad_night_rsvps_night_id_fkey", "night_id", "squad_nights">,
+          Relationship<"squad_night_rsvps_user_id_fkey", "user_id", "profiles">,
         ]
       >;
       player_handles: Table<
