@@ -9,6 +9,7 @@ import { GameGlyph } from "@/components/GameMark";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
 import { Record } from "@/components/ui/Record";
 import { ButtonLink } from "@/components/ui/Button";
+import { CountUp } from "@/components/ui/CountUp";
 
 /**
  * Who is around, right now, in this game.
@@ -39,9 +40,10 @@ export function OnlineNow({ game }: { game: string }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className="flex items-center gap-2">
-          <span className="font-display text-display leading-none font-bold text-paper tabular">
-            {here.length}
-          </span>
+          <CountUp
+            value={here.length}
+            className="font-display text-display leading-none font-bold text-paper tabular"
+          />
           <span className="font-mono text-micro tracking-[0.14em] text-faint uppercase">
             {here.length === 1 ? "player" : "players"}
           </span>
@@ -51,7 +53,7 @@ export function OnlineNow({ game }: { game: string }) {
           <span className="flex items-center gap-1.5">
             <VerifiedSeal size={16} breathe={false} />
             <span className="font-mono text-micro tracking-[0.14em] text-seal uppercase">
-              {verified} verified
+              <CountUp value={verified} /> verified
             </span>
           </span>
         )}
@@ -66,9 +68,15 @@ export function OnlineNow({ game }: { game: string }) {
             >
               <span
                 className="block rounded-full"
-                style={{ boxShadow: `0 0 0 2px ${tierColor(game, player.rank)}` }}
+                style={{
+                  boxShadow: `0 0 0 2px ${tierColor(game, player.rank)}`,
+                }}
               >
-                <Avatar url={player.avatarUrl} username={player.username} size={30} />
+                <Avatar
+                  url={player.avatarUrl}
+                  username={player.username}
+                  size={30}
+                />
               </span>
             </Link>
           ))}

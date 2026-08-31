@@ -7,6 +7,7 @@ import { Avatar } from "@/components/Avatar";
 import { GameGlyph } from "@/components/GameMark";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
 import { Record, Tag } from "@/components/ui/Record";
+import { CountUp } from "@/components/ui/CountUp";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { joinNight, leaveNight } from "@/app/(app)/browse/night-actions";
 
@@ -24,7 +25,9 @@ export function SquadNightCard({ night }: { night: SquadNight }) {
   return (
     <Record
       className="rise mb-6 p-4 pl-5"
-      spineColor={state === "live" ? "var(--color-positive)" : "var(--color-accent)"}
+      spineColor={
+        state === "live" ? "var(--color-positive)" : "var(--color-accent)"
+      }
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Tag icon={<GameGlyph game={night.game} size={12} />} tone="accent">
@@ -60,9 +63,10 @@ export function SquadNightCard({ night }: { night: SquadNight }) {
       {/* The headcount is the point of the whole feature. */}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-4">
         <span className="flex items-center gap-2">
-          <span className="font-display text-display leading-none font-bold text-paper tabular">
-            {going}
-          </span>
+          <CountUp
+            value={going}
+            className="font-display text-display leading-none font-bold text-paper tabular"
+          />
           <span className="font-mono text-micro tracking-[0.14em] text-faint uppercase">
             going
           </span>
@@ -72,7 +76,7 @@ export function SquadNightCard({ night }: { night: SquadNight }) {
           <span className="flex items-center gap-1.5">
             <VerifiedSeal size={16} breathe={false} />
             <span className="font-mono text-micro tracking-[0.14em] text-seal uppercase">
-              {night.verifiedCount} verified
+              <CountUp value={night.verifiedCount} /> verified
             </span>
           </span>
         )}

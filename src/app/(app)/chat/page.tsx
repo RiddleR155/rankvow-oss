@@ -8,7 +8,7 @@ import type { MessageRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
 import { WithOnlineDot } from "@/components/presence/OnlineDot";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
-import { BlankRecord, Record, ScreenHeader } from "@/components/ui/Record";
+import { BlankRecord, Record, ScreenHeader, Spec } from "@/components/ui/Record";
 import { ButtonLink } from "@/components/ui/Button";
 
 export const metadata: Metadata = { title: "Chat" };
@@ -92,8 +92,51 @@ export default async function ChatListPage() {
     <div>
       <ScreenHeader kicker="Threads" title="Chat" subtitle="Squads and opponents you've matched with." />
 
+      {/* Pick up where you left off, rather than hunting the list for it. */}
+      {threads[0] && (
+        <Link href={`/chat/${threads[0].threadId}`} className="mb-7 block">
+          <Record hover className="rise p-5 pl-6" spineColor="var(--color-accent)">
+            <p className="font-mono text-micro tracking-[0.28em] text-accent uppercase">
+              Pick up where you left off
+            </p>
+            <div className="mt-3 flex items-center gap-4">
+              <span className="flex -space-x-2">
+                {threads[0].others.slice(0, 3).map((row) => (
+                  <WithOnlineDot key={row.user_id} userId={row.user_id}>
+                    <Avatar
+                      url={row.profile?.avatar_url}
+                      username={row.profile?.username}
+                      size={48}
+                    />
+                  </WithOnlineDot>
+                ))}
+              </span>
+              <div className="min-w-0">
+                <p className="font-display text-title leading-tight font-bold text-paper">
+                  {threads[0].others
+                    .map((row) => row.profile?.username ?? "unknown")
+                    .join(", ") || "Empty thread"}
+                </p>
+                <p className="mt-1 truncate text-body text-muted">
+                  {threads[0].last
+                    ? threads[0].last.content
+                    : "No messages yet — say hi."}
+                </p>
+              </div>
+            </div>
+            <div className="slab mt-4 space-y-1.5 px-3 py-2.5">
+              <Spec label="Ranks">
+                {threads[0].others
+                  .map((row) => row.profile?.rank ?? "Unranked")
+                  .join(" · ")}
+              </Spec>
+            </div>
+          </Record>
+        </Link>
+      )}
+
       <ul className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-        {threads.map(({ threadId, others, last }, index) => {
+        {threads.slice(1).map(({ threadId, others, last }, index) => {
           return (
             <li key={threadId}>
               <Link href={`/chat/${threadId}`} className="block">

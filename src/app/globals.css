@@ -148,6 +148,36 @@ body > * {
     box-shadow 220ms ease;
 }
 
+/*
+ * The tier colour bleeds across the card from the spine, so rank tints the
+ * whole surface instead of hiding in a 3px bar. Kept faint enough that body
+ * text contrast is untouched.
+ */
+.record::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    130% 90% at 0% 0%,
+    color-mix(in oklab, var(--spine-color, transparent) 16%, transparent),
+    transparent 62%
+  );
+  transition: opacity 220ms ease;
+  opacity: 0.75;
+}
+
+.record-hover:hover::before {
+  opacity: 1;
+}
+
+/* Content sits above the wash. */
+.record > * {
+  position: relative;
+  z-index: 1;
+}
+
 /* The cut edge gets its own hairline, so the notch reads as deliberate. */
 .record::after {
   content: "";
@@ -177,11 +207,13 @@ body > * {
   top: 0;
   bottom: 0;
   width: 3px;
+  z-index: 2;
   background: linear-gradient(
     180deg,
     var(--spine-color, var(--color-accent)),
     transparent
   );
+  box-shadow: 0 0 14px -2px var(--spine-color, var(--color-accent));
 }
 
 /* A quieter inset panel for grouped data. */

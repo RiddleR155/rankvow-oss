@@ -22,7 +22,7 @@ export default async function CreatePage() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <ScreenHeader
         kicker="New record"
         title="Post a listing"
@@ -33,6 +33,12 @@ export default async function CreatePage() {
         myGame={profile.main_game}
         myRank={profile.rank}
         verifiedGames={verifiedGames}
+        me={{
+          username: profile.username,
+          avatarUrl: profile.avatar_url,
+          verified: profile.is_verified,
+          city: profile.city,
+        }}
       />
     </div>
   );

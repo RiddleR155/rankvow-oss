@@ -1,6 +1,7 @@
 "use client";
 
 import { usePresence } from "@/components/presence/PresenceProvider";
+import { CountUp } from "@/components/ui/CountUp";
 
 /** The live headcount in the nav rail. */
 export function OnlineCount() {
@@ -16,7 +17,7 @@ export function OnlineCount() {
         }
       />
       <span className="font-mono text-micro tracking-[0.16em] text-faint uppercase tabular">
-        {count} online
+        <CountUp value={count} /> online
       </span>
     </span>
   );

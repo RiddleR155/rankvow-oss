@@ -131,6 +131,8 @@ export function PresenceProvider({
   }, [players, blockedKey, me.id]);
 
   return (
-    <PresenceContext.Provider value={value}>{children}</PresenceContext.Provider>
+    <PresenceContext.Provider value={value}>
+      {children}
+    </PresenceContext.Provider>
   );
 }

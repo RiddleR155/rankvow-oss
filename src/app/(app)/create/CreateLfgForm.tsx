@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { ButtonLink } from "@/components/ui/Button";
+import { LivePreview } from "@/components/LivePreview";
 import { clsx } from "@/lib/clsx";
 
 /** A window either side of the poster's own rank — the usual spread. */
@@ -84,11 +85,19 @@ export function CreateLfgForm({
   myGame,
   myRank,
   verifiedGames,
+  me,
 }: {
   myGame: string;
   myRank: string | null;
   /** Games this user has at least submitted a verification for. */
   verifiedGames: string[];
+  /** Just enough of the poster to render the live preview faithfully. */
+  me: {
+    username: string | null;
+    avatarUrl: string | null;
+    verified: boolean;
+    city: string | null;
+  };
 }) {
   const [state, formAction] = useActionState(createLfgPost, idleState);
 
@@ -99,11 +108,20 @@ export function CreateLfgForm({
   const [minRank, setMinRank] = useState(initial.min);
   const [maxRank, setMaxRank] = useState(initial.max);
 
+  // Mirrored into state purely so the preview can track them as they change.
+  const [players, setPlayers] = useState(1);
+  const [scheduled, setScheduled] = useState("");
+  const [language, setLanguage] = useState("Any");
+  const [micRequired, setMicRequired] = useState(true);
+  const [note, setNote] = useState("");
+
   function pickGame(next: string) {
     setGame(next);
     const range = defaultRange(next, next === myGame ? myRank : null);
     setMinRank(range.min);
     setMaxRank(range.max);
+    // Mic matters mid-match in a squad game; in 1v1 it is optional.
+    setMicRequired(isSquadGame(next));
   }
 
   const squad = isSquadGame(game);
@@ -154,147 +172,187 @@ export function CreateLfgForm({
     );
   }
 
+  // Everything below is only reachable once the game is verified.
+  const preview = (
+    <LivePreview
+      game={game}
+      mode={mode}
+      minRank={minRank}
+      maxRank={maxRank}
+      players={players}
+      availability={when === "scheduled" ? scheduled : "Now"}
+      language={language}
+      micRequired={micRequired}
+      note={note}
+      username={me.username}
+      avatarUrl={me.avatarUrl}
+      rank={myRank}
+      verified={me.verified}
+      city={me.city}
+    />
+  );
+
   return (
-    <form action={formAction} className="space-y-6">
-      <Field label="Game">
-        <GameSelect name="game" value={game} onChange={pickGame} />
-      </Field>
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+      <form action={formAction} className="space-y-6">
+        <Field label="Game">
+          <GameSelect name="game" value={game} onChange={pickGame} />
+        </Field>
 
-      <Field label="Mode">
-        <Segmented
-          name="mode"
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: "ranked", label: "Ranked" },
-            { value: "casual", label: "Casual" },
-          ]}
-        />
-      </Field>
+        <Field label="Mode">
+          <Segmented
+            name="mode"
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: "ranked", label: "Ranked" },
+              { value: "casual", label: "Casual" },
+            ]}
+          />
+        </Field>
 
-      <Field
-        label={squad ? "Rank range you'll play with" : "Opponent rank range"}
-        hint={
-          rangeInverted ? (
-            <span className="text-danger">
-              The lowest rank has to sit below the highest.
-            </span>
-          ) : (
-            "Be honest about the spread — it's the first thing people filter on."
-          )
-        }
-      >
-        <div className="grid grid-cols-2 gap-3">
-          <Select
-            name="min_rank"
-            aria-label="Lowest rank"
-            value={minRank}
-            onChange={(event) => setMinRank(event.target.value)}
-          >
-            {ranksDescending(game).map((rank) => (
-              <option key={rank} value={rank}>
-                {rank}
-              </option>
-            ))}
-          </Select>
-          <Select
-            name="max_rank"
-            aria-label="Highest rank"
-            value={maxRank}
-            onChange={(event) => setMaxRank(event.target.value)}
-          >
-            {ranksDescending(game).map((rank) => (
-              <option key={rank} value={rank}>
-                {rank}
-              </option>
-            ))}
-          </Select>
-        </div>
-      </Field>
+        <Field
+          label={squad ? "Rank range you'll play with" : "Opponent rank range"}
+          hint={
+            rangeInverted ? (
+              <span className="text-danger">
+                The lowest rank has to sit below the highest.
+              </span>
+            ) : (
+              "Be honest about the spread — it's the first thing people filter on."
+            )
+          }
+        >
+          <div className="grid grid-cols-2 gap-3">
+            <Select
+              name="min_rank"
+              aria-label="Lowest rank"
+              value={minRank}
+              onChange={(event) => setMinRank(event.target.value)}
+            >
+              {ranksDescending(game).map((rank) => (
+                <option key={rank} value={rank}>
+                  {rank}
+                </option>
+              ))}
+            </Select>
+            <Select
+              name="max_rank"
+              aria-label="Highest rank"
+              value={maxRank}
+              onChange={(event) => setMaxRank(event.target.value)}
+            >
+              {ranksDescending(game).map((rank) => (
+                <option key={rank} value={rank}>
+                  {rank}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </Field>
 
-      {/* Squad-slot count is meaningless for a 1v1 search, so it is absent
+        {/* Squad-slot count is meaningless for a 1v1 search, so it is absent
             rather than disabled. */}
-      {squad && (
-        <Field label="Players needed" htmlFor="players_needed">
-          <Select id="players_needed" name="players_needed" defaultValue="1">
-            <option value="1">1 — need a third</option>
-            <option value="2">2 — solo, need a full squad</option>
+        {squad && (
+          <Field label="Players needed" htmlFor="players_needed">
+            <Select
+              id="players_needed"
+              name="players_needed"
+              value={String(players)}
+              onChange={(event) => setPlayers(Number(event.target.value))}
+            >
+              <option value="1">1 — need a third</option>
+              <option value="2">2 — solo, need a full squad</option>
+            </Select>
+          </Field>
+        )}
+
+        <Field label="When">
+          <Segmented
+            name="when"
+            value={when}
+            onChange={setWhen}
+            options={[
+              { value: "now", label: "Playing now" },
+              { value: "scheduled", label: "Later" },
+            ]}
+          />
+          {when === "scheduled" && (
+            <div className="mt-3">
+              <Input
+                name="availability_scheduled"
+                required
+                list="availability-options"
+                placeholder="9PM–1AM"
+                aria-label="Scheduled time"
+                value={scheduled}
+                onChange={(event) => setScheduled(event.target.value)}
+              />
+              <datalist id="availability-options">
+                {AVAILABILITY_WINDOWS.map((window) => (
+                  <option key={window} value={window} />
+                ))}
+              </datalist>
+            </div>
+          )}
+        </Field>
+
+        <Field label="Language" htmlFor="language_pref">
+          <Select
+            id="language_pref"
+            name="language_pref"
+            value={language}
+            onChange={(event) => setLanguage(event.target.value)}
+          >
+            {POST_LANGUAGES.map((option) => (
+              <option key={option} value={option}>
+                {option === "Any" ? "Any language" : option}
+              </option>
+            ))}
           </Select>
         </Field>
-      )}
 
-      <Field label="When">
-        <Segmented
-          name="when"
-          value={when}
-          onChange={setWhen}
-          options={[
-            { value: "now", label: "Playing now" },
-            { value: "scheduled", label: "Later" },
-          ]}
-        />
-        {when === "scheduled" && (
-          <div className="mt-3">
-            <Input
-              name="availability_scheduled"
-              required
-              list="availability-options"
-              placeholder="9PM–1AM"
-              aria-label="Scheduled time"
-            />
-            <datalist id="availability-options">
-              {AVAILABILITY_WINDOWS.map((window) => (
-                <option key={window} value={window} />
-              ))}
-            </datalist>
-          </div>
-        )}
-      </Field>
-
-      <Field label="Language" htmlFor="language_pref">
-        <Select id="language_pref" name="language_pref" defaultValue="Any">
-          {POST_LANGUAGES.map((language) => (
-            <option key={language} value={language}>
-              {language === "Any" ? "Any language" : language}
-            </option>
-          ))}
-        </Select>
-      </Field>
-
-      <CheckRow
-        name="mic_required"
-        label={squad ? "Mic required" : "Happy to talk before the set"}
-        description={
-          squad
-            ? undefined
-            : "Optional — you don't need voice mid-match, only to agree a time."
-        }
-        defaultChecked={squad}
-      />
-
-      <Field label="Note" htmlFor="note" optional>
-        <Textarea
-          id="note"
-          name="note"
-          rows={3}
-          maxLength={240}
-          placeholder={
+        <CheckRow
+          name="mic_required"
+          checked={micRequired}
+          onChange={(event) => setMicRequired(event.target.checked)}
+          label={squad ? "Mic required" : "Happy to talk before the set"}
+          description={
             squad
-              ? "Grinding to Diamond, no rage please."
-              : "FT5 sets, happy to run it back. Mishima main."
+              ? undefined
+              : "Optional — you don't need voice mid-match, only to agree a time."
           }
         />
-      </Field>
 
-      <FormError>{state.error}</FormError>
+        <Field label="Note" htmlFor="note" optional>
+          <Textarea
+            id="note"
+            name="note"
+            rows={3}
+            maxLength={240}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder={
+              squad
+                ? "Grinding to Diamond, no rage please."
+                : "FT5 sets, happy to run it back. Mishima main."
+            }
+          />
+        </Field>
 
-      <SubmitButton
-        className="w-full"
-        disabled={rangeInverted}
-        pendingLabel="Posting…"
-      >
-        {squad ? "Post listing" : "Post opponent search"}
-      </SubmitButton>
-    </form>
+        <FormError>{state.error}</FormError>
+
+        <SubmitButton
+          className="w-full"
+          disabled={rangeInverted}
+          pendingLabel="Posting…"
+        >
+          {squad ? "Post listing" : "Post opponent search"}
+        </SubmitButton>
+      </form>
+
+      {/* Sticky, because the point is watching it change as you type. */}
+      <div className="lg:sticky lg:top-10">{preview}</div>
+    </div>
   );
 }

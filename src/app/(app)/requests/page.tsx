@@ -11,6 +11,7 @@ import { WithOnlineDot } from "@/components/presence/OnlineDot";
 import { RankReadout } from "@/components/RankReadout";
 import { GameChip } from "@/components/GameMark";
 import { BlankRecord, Divider, Record, ScreenHeader } from "@/components/ui/Record";
+import { CountUp } from "@/components/ui/CountUp";
 import { ButtonLink } from "@/components/ui/Button";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { acceptRequest, declineRequest } from "./actions";
@@ -104,10 +105,34 @@ export default async function RequestsPage() {
   return (
     <div>
       <ScreenHeader
-        kicker="Inbox"
+        kicker={
+          pendingIncoming.length > 0
+            ? `${pendingIncoming.length} waiting on you`
+            : "Inbox"
+        }
         title="Requests"
         subtitle="People who want to play with you, and the ones you've asked."
       />
+
+      {/* The one figure worth leading with: people waiting on an answer. */}
+      {pendingIncoming.length > 0 && (
+        <Record className="rise mb-7 p-5 pl-6" spineColor="var(--color-accent)">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <CountUp
+              value={pendingIncoming.length}
+              className="font-display text-mega leading-none font-bold text-paper tabular"
+            />
+            <div>
+              <p className="font-display text-lead font-bold text-paper">
+                waiting on your answer
+              </p>
+              <p className="mt-0.5 font-mono text-micro tracking-wide text-faint uppercase">
+                a request answered tonight is a squad; answered tomorrow it is nothing
+              </p>
+            </div>
+          </div>
+        </Record>
+      )}
 
       <div className="grid items-start gap-8 xl:grid-cols-2">
       <section>
