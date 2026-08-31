@@ -8,6 +8,7 @@ import { idleState } from "@/lib/action-state";
 import { defaultRank, ranksDescending } from "@/lib/ranks";
 import { AVAILABILITY_WINDOWS, LANGUAGES, PLATFORMS } from "@/lib/constants";
 import type { ProfileRow } from "@/lib/database.types";
+import { HANDLE_FIELDS, type Handles } from "@/lib/handles";
 import { AvatarPicker } from "@/components/AvatarPicker";
 import { GameSelect } from "@/components/GameSelect";
 import {
@@ -21,7 +22,13 @@ import {
 } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
-export function EditProfileForm({ profile }: { profile: ProfileRow }) {
+export function EditProfileForm({
+  profile,
+  handles,
+}: {
+  profile: ProfileRow;
+  handles: Handles;
+}) {
   const [state, formAction] = useActionState(updateProfile, idleState);
   const [game, setGame] = useState(profile.main_game);
   const [rank, setRank] = useState(profile.rank ?? defaultRank(profile.main_game));
@@ -141,6 +148,33 @@ export function EditProfileForm({ profile }: { profile: ProfileRow }) {
         label="I have a mic"
         defaultChecked={profile.mic_available}
       />
+
+      {/* Not public: only people you have matched with can read these. */}
+      <div className="border-t border-line pt-6">
+        <p className="font-mono text-micro tracking-[0.28em] text-accent uppercase">
+          Contact
+        </p>
+        <p className="mt-2 mb-4 text-caption text-muted">
+          Only visible to people you&apos;ve matched with — never on your public
+          profile. One tap shares them in chat.
+        </p>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          {HANDLE_FIELDS.map((field) => (
+            <Field key={field.key} label={field.label} htmlFor={field.key} optional>
+              <Input
+                id={field.key}
+                name={field.key}
+                defaultValue={handles[field.key] ?? ""}
+                placeholder={field.placeholder}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+              />
+            </Field>
+          ))}
+        </div>
+      </div>
 
       <Field label="Bio" htmlFor="bio" optional>
         <Textarea

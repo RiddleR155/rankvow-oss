@@ -18,6 +18,15 @@ export type ReportReason =
   | "other";
 export type ReportStatus = "open" | "actioned" | "dismissed";
 
+export type PlayerHandlesRow = {
+  user_id: string;
+  discord: string | null;
+  steam: string | null;
+  apex_ign: string | null;
+  tekken_ign: string | null;
+  updated_at: string;
+};
+
 export type BlockRow = {
   blocker_id: string;
   blocked_id: string;
@@ -184,6 +193,11 @@ export type Database = {
           Relationship<"chat_participants_user_id_fkey", "user_id", "profiles">,
         ]
       >;
+      player_handles: Table<
+        PlayerHandlesRow,
+        Pick<PlayerHandlesRow, "user_id"> & Partial<PlayerHandlesRow>,
+        [Relationship<"player_handles_user_id_fkey", "user_id", "profiles">]
+      >;
       blocks: Table<
         BlockRow,
         Pick<BlockRow, "blocker_id" | "blocked_id"> & Partial<BlockRow>,
@@ -237,6 +251,7 @@ export type Database = {
         Returns: undefined;
       };
       is_blocked: { Args: { a: string; b: string }; Returns: boolean };
+      shares_thread: { Args: { a: string; b: string }; Returns: boolean };
       thread_has_block: { Args: { tid: string; uid: string }; Returns: boolean };
       review_report: {
         Args: { p_report_id: string; p_status: ReportStatus; p_note?: string };

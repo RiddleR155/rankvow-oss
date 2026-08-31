@@ -7,6 +7,8 @@ import { clockTime } from "@/lib/time";
 import { clsx } from "@/lib/clsx";
 import type { MessageRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
+import { QuickReplies } from "@/components/QuickReplies";
+import type { Handles } from "@/lib/handles";
 
 type Participants = Record<string, { username: string; avatarUrl: string | null }>;
 
@@ -15,11 +17,19 @@ export function ChatThread({
   currentUserId,
   initialMessages,
   participants,
+  myHandles,
+  game,
+  canSend = true,
 }: {
   threadId: string;
   currentUserId: string;
   initialMessages: MessageRow[];
   participants: Participants;
+  /** The viewer's own handles, for the one-tap sharing chips. */
+  myHandles: Handles;
+  game?: string | null;
+  /** False when a block is in force — RLS refuses the insert anyway. */
+  canSend?: boolean;
 }) {
   const supabase = useMemo(() => createClient(), []);
   const [messages, setMessages] = useState<MessageRow[]>(initialMessages);
@@ -27,6 +37,7 @@ export function ChatThread({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const channel = supabase
@@ -166,6 +177,19 @@ export function ChatThread({
         <p className="mb-2 font-mono text-micro text-danger">{error}</p>
       )}
 
+      {canSend && (
+        <QuickReplies
+          game={game}
+          handles={myHandles}
+          className="mb-3"
+          onPick={(text) => {
+            // Fill rather than send: the wording stays theirs to adjust.
+            setDraft(text);
+            inputRef.current?.focus();
+          }}
+        />
+      )}
+
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -174,6 +198,8 @@ export function ChatThread({
         className="sticky bottom-24 flex items-end gap-2 border border-line bg-ink-800/90 p-2 backdrop-blur-xl md:bottom-4"
       >
         <textarea
+          ref={inputRef}
+          disabled={!canSend}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
@@ -184,13 +210,13 @@ export function ChatThread({
           }}
           rows={1}
           maxLength={2000}
-          placeholder="Message…"
+          placeholder={canSend ? "Message…" : "Blocked — no messages can be sent"}
           aria-label="Message"
           className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-body text-paper placeholder:text-faint focus:outline-none"
         />
         <button
           type="submit"
-          disabled={sending || draft.trim().length === 0}
+          disabled={!canSend || sending || draft.trim().length === 0}
           className="inline-flex size-10 shrink-0 items-center justify-center bg-[linear-gradient(135deg,var(--color-accent-lite),var(--color-accent)_55%,var(--color-accent-deep))] text-white shadow-[0_8px_22px_-10px_rgba(139,92,246,1)] transition-transform duration-150 [clip-path:polygon(0_0,calc(100%-9px)_0,100%_9px,100%_100%,9px_100%,0_calc(100%-9px))] hover:scale-[1.05] active:scale-[0.95] disabled:opacity-40 disabled:hover:scale-100"
           aria-label="Send message"
         >

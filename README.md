@@ -41,8 +41,11 @@ Nothing else. See [Scope](#scope) below.
    - `supabase/migrations/0003_tekken.sql` — second game, game-aware rank ladders
    - `supabase/migrations/0004_stale_posts.sql` — retires listings after a game switch
    - `supabase/migrations/0005_verify_any_game.sql` — verify either game, one pending each
+   - `supabase/migrations/0006_verification_challenge.sql` — proof-of-liveness + duplicate hashes
+   - `supabase/migrations/0007_safety.sql` — blocking and reporting
+   - `supabase/migrations/0008_handles.sql` — contact handles, revealed on match
 
-   All five are idempotent, so re-running them is safe.
+   All eight are idempotent, so re-running them is safe.
 3. Under **Authentication → Providers → Email**, decide whether to require email
    confirmation. For testing with throwaway addresses, turning it off makes the
    loop faster; the signup screen handles both cases.
@@ -101,6 +104,23 @@ than in the UI:
 - **Verification is chosen per game, not inherited.** The verify form asks
   which game you are proving before anything else, and one submission per game
   may be pending at a time.
+- **A screenshot alone proves nothing, so it carries a challenge.** The
+  database mints a per-player, per-game code that expires in 30 minutes and a
+  trigger stamps it onto the submission — the app never supplies it. Tekken
+  puts the code in the profile comment; Apex has no text field, so the code
+  deterministically selects three banner trackers in a set order. Old, borrowed
+  and downloaded screenshots all fail.
+- **Every screenshot is fingerprinted.** An average hash is computed in the
+  browser, so the same image on two accounts is flagged to the reviewer.
+- **Blocking is enforced in RLS**, symmetric, and covers listings, join
+  requests and messages alike. Reporting allows one open report per pair.
+- **Contact handles are not public.** Discord/Steam/IGN live in their own table
+  because RLS cannot hide columns, and are readable only by somebody who shares
+  a chat thread with you — i.e. a match — and is not blocked.
+
+None of this catches boosting: a boosted account's rank is genuinely real, so
+no screenshot check can see it. That needs post-match confirmation from the
+people who played with them, which is not built yet.
 - **Posting requires a submitted verification for that same game.** The insert
   policy on `lfg_posts` requires a `rank_verifications` row whose `game`
   matches. Approval is *not* required — this nudges adoption without

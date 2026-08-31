@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 
 import { requireProfile } from "@/lib/auth";
 import { getBlockedIds } from "@/lib/safety";
+import { getHandles, hasAnyHandle } from "@/lib/handles";
 import { SafetyMenu } from "@/components/SafetyMenu";
 import type { MessageRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
+import { Record, Spec } from "@/components/ui/Record";
+import { HANDLE_FIELDS } from "@/lib/handles";
 import { ChatThread } from "./ChatThread";
 
 export const metadata: Metadata = { title: "Chat" };
@@ -26,7 +29,7 @@ export default async function ChatThreadPage({
   // RLS returns nothing unless the viewer is a participant.
   const { data: thread } = await supabase
     .from("chat_threads")
-    .select("id, lfg_post_id")
+    .select("id, lfg_post_id, post:lfg_posts!chat_threads_lfg_post_id_fkey(game)")
     .eq("id", threadId)
     .maybeSingle();
 
@@ -50,6 +53,16 @@ export default async function ChatThreadPage({
   const participants = (participantRows ?? []) as unknown as Participant[];
   const others = participants.filter((row) => row.user_id !== user.id);
   const blocked = await getBlockedIds(supabase, user.id);
+  const anyBlocked = others.some((row) => blocked.has(row.user_id));
+
+  // RLS hands back the other side's handles only because a thread is shared.
+  const [myHandles, ...theirHandles] = await Promise.all([
+    getHandles(supabase, user.id),
+    ...others.map((row) => getHandles(supabase, row.user_id)),
+  ]);
+
+  const game =
+    (thread as unknown as { post: { game: string } | null }).post?.game ?? null;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col">
@@ -104,16 +117,40 @@ export default async function ChatThreadPage({
       </header>
 
       {/* Somebody in this thread is blocked — no new messages can pass. */}
-      {others.some((row) => blocked.has(row.user_id)) && (
+      {anyBlocked && (
         <p className="mb-4 border border-danger/50 border-l-2 border-l-danger bg-danger/10 px-3.5 py-2.5 font-mono text-micro text-danger">
           You have blocked someone in this thread. Unblock them from their
           profile to carry on talking.
         </p>
       )}
 
+      {/* Their contact details, unlocked by the match itself. */}
+      {!anyBlocked &&
+        others.map((row, index) =>
+          hasAnyHandle(theirHandles[index]) ? (
+            <Record key={row.user_id} className="mb-5 p-4 pl-5">
+              <p className="font-mono text-micro tracking-[0.28em] text-accent uppercase">
+                {row.profile?.username ?? "Their"} contact
+              </p>
+              <div className="mt-3 space-y-1.5">
+                {HANDLE_FIELDS.filter((field) => theirHandles[index][field.key]).map(
+                  (field) => (
+                    <Spec key={field.key} label={field.label}>
+                      {theirHandles[index][field.key]}
+                    </Spec>
+                  ),
+                )}
+              </div>
+            </Record>
+          ) : null,
+        )}
+
       <ChatThread
         threadId={threadId}
         currentUserId={user.id}
+        myHandles={myHandles}
+        game={game}
+        canSend={!anyBlocked}
         initialMessages={(messageRows ?? []) as MessageRow[]}
         participants={Object.fromEntries(
           participants.map((row) => [

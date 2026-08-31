@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth";
 import { DEFAULT_GAME, isGame, isRank } from "@/lib/ranks";
 import { PLATFORMS } from "@/lib/constants";
+import { HANDLE_FIELDS } from "@/lib/handles";
 import { type ActionState, bool, text } from "@/lib/action-state";
 import type { PlatformType } from "@/lib/database.types";
 
@@ -62,6 +63,18 @@ export async function updateProfile(
     }
     return { error: error.message };
   }
+
+  // Handles live in their own table because they are not public — see
+  // 0008_handles.sql. Saved alongside the profile so it is one form.
+  const { error: handlesError } = await supabase.from("player_handles").upsert({
+    user_id: user.id,
+    ...Object.fromEntries(
+      HANDLE_FIELDS.map((field) => [field.key, text(formData, field.key)]),
+    ),
+    updated_at: new Date().toISOString(),
+  });
+
+  if (handlesError) return { error: handlesError.message };
 
   revalidatePath("/profile");
   revalidatePath("/browse");

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 
 import { requireProfile } from "@/lib/auth";
+import { getHandles } from "@/lib/handles";
 import { ScreenHeader } from "@/components/ui/Record";
 import { EditProfileForm } from "./EditProfileForm";
 
 export const metadata: Metadata = { title: "Edit profile" };
 
 export default async function EditProfilePage() {
-  const { profile } = await requireProfile();
+  const { supabase, user, profile } = await requireProfile();
+  const handles = await getHandles(supabase, user.id);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -16,7 +18,7 @@ export default async function EditProfilePage() {
         title="Edit profile"
         subtitle="This is what squads see before they invite you."
       />
-      <EditProfileForm profile={profile} />
+      <EditProfileForm profile={profile} handles={handles} />
     </div>
   );
 }
