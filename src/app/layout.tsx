@@ -36,6 +36,31 @@ export const metadata: Metadata = {
     "Rankvow helps verified Apex Legends and Tekken 8 players in Lahore find real squadmates and opponents at their own rank.",
   applicationName: "Rankvow",
   manifest: "/manifest.webmanifest",
+  // This link's first life is being pasted into a WhatsApp or Discord group,
+  // where a bare URL reads as spam and a card reads as a real thing. The
+  // poster frame is our own generated loop, so there is no footage to license.
+  openGraph: {
+    type: "website",
+    siteName: "Rankvow",
+    title: "Rankvow — Verified rank. Real squad.",
+    description:
+      "Verified Apex Legends and Tekken 8 players in Lahore, matched by rank and by when they actually play.",
+    images: [
+      {
+        url: "/media/hero-poster.jpg",
+        width: 960,
+        height: 540,
+        alt: "Rankvow",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Rankvow — Verified rank. Real squad.",
+    description:
+      "Verified Apex Legends and Tekken 8 players in Lahore, matched by rank and by when they actually play.",
+    images: ["/media/hero-poster.jpg"],
+  },
   appleWebApp: {
     capable: true,
     title: "Rankvow",
