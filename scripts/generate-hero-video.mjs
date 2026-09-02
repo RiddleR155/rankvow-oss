@@ -1,7 +1,12 @@
 /**
  * Renders Rankvow's original looping hero video and encodes it with ffmpeg.
  *
- *   node scripts/generate-hero-video.mjs
+ *   npm run video
+ *
+ * ffmpeg-static is not a dependency of this project. It is an ~80MB binary
+ * needed once, to produce files that are committed under public/media — so
+ * carrying it in devDependencies made every deploy download it for nothing.
+ * The npm script fetches it on demand instead.
  *
  * WHY THIS IS GENERATED RATHER THAN SOURCED
  * -----------------------------------------
