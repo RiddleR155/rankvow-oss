@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { siteUrl } from "@/lib/site";
 
 import "./globals.css";
 
@@ -26,12 +27,13 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: {
     default: "Rankvow — Verified rank. Real squad.",
     template: "%s · Rankvow",
   },
   description:
-    "Rankvow helps verified Apex Legends players find real squadmates based on rank and availability.",
+    "Rankvow helps verified Apex Legends and Tekken 8 players in Lahore find real squadmates and opponents at their own rank.",
   applicationName: "Rankvow",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
