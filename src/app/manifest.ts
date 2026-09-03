@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Rankvow — Verified rank. Real squad.",
+    name: "Rankvow — Verified rank. Real matches.",
     short_name: "Rankvow",
     description:
-      "Find verified, rank-appropriate Apex Legends squadmates and Tekken 8 opponents. Verified rank. Real squad.",
+      "Find verified, rank-appropriate Apex Legends squadmates and Tekken 8 opponents. Verified rank. Real matches.",
     start_url: "/browse",
     scope: "/",
     display: "standalone",

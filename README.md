@@ -1,6 +1,6 @@
 # Rankvow
 
-**Verified rank. Real squad.**
+**Verified rank. Real matches.**
 
 A PWA that helps verified players in Lahore find rank-appropriate people to
 play with. Rank in this community is an unreliable signal — boosting is common

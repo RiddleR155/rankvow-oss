@@ -18,18 +18,38 @@ export const dynamic = "force-dynamic";
 const STEPS = [
   {
     n: "01",
-    title: "Send one screenshot",
-    body: "Your in-game rank screen. That is the whole verification step.",
+    title: "Take today's challenge",
+    body: "Rankvow mints a code for you. In Tekken 8 it goes in your profile comment; in Apex it becomes three named trackers in a set order.",
   },
   {
     n: "02",
-    title: "A person checks it",
-    body: "Not an API, not an honour system. Someone compares it to the rank on your profile.",
+    title: "Screenshot it",
+    body: "One capture showing your rank and the challenge together. An old screenshot, a friend's, or one off Google will not carry it.",
   },
   {
     n: "03",
-    title: "Your record goes live",
-    body: "Stamped, searchable, and in front of players inside your rank range.",
+    title: "A person checks it",
+    body: "Not an API, not an honour system. Once it clears, your record is live in front of players inside your rank range.",
+  },
+];
+
+/** The things that make the board worth opening twice. */
+const FEATURES = [
+  {
+    title: "Who is online now",
+    body: "Not a last-seen stamp — presence, live. The player with Rankvow open in front of them is the one who answers tonight.",
+  },
+  {
+    title: "Squad Nights",
+    body: "A fixed night with a headcount and an RSVP list, so the board has a reason to fill up. Times run on Lahore's clock.",
+  },
+  {
+    title: "After the match",
+    body: "Both sides say whether they actually played, and whether the rank held up. Two people saying it did not puts that record back in front of a human.",
+  },
+  {
+    title: "Handles stay private",
+    body: "Your Discord and in-game names are revealed only to someone already in a thread with you. Blocking cuts both directions at once.",
   },
 ];
 
@@ -66,14 +86,17 @@ export default async function LandingPage() {
             </p>
 
             <h1 className="mt-5 font-display text-[3.25rem] leading-[0.92] font-bold tracking-[-0.03em] text-paper sm:text-[5.5rem]">
-              <span className="wipe block" style={{ "--d": "260ms" } as CSSProperties}>
+              <span
+                className="wipe block"
+                style={{ "--d": "260ms" } as CSSProperties}
+              >
                 Verified rank.
               </span>
               <span
                 className="wipe rank-elite block"
                 style={{ "--d": "480ms" } as CSSProperties}
               >
-                Real squad.
+                Real matches.
               </span>
             </h1>
 
@@ -81,8 +104,9 @@ export default async function LandingPage() {
               className="rise mt-7 max-w-xl text-lead text-muted"
               style={{ "--d": "700ms" } as CSSProperties}
             >
-              Rank is a broken signal when boosting is normal. Rankvow checks it by
-              hand, then puts you in front of players who actually reply.
+              Rank is a broken signal when boosting is normal. Rankvow checks it
+              against a challenge only you can complete, then puts you in front
+              of players at your level — a squad in Apex, an opponent in Tekken.
             </p>
 
             <div
@@ -131,9 +155,10 @@ export default async function LandingPage() {
                 Gold means a human checked it
               </h2>
               <p className="mt-3 max-w-md text-body text-muted">
-                Every other mark in Rankvow is violet. The stamp is the only gold
-                thing on the page, and it is only ever applied after someone has
-                compared a screenshot to a profile.
+                Every other mark in Rankvow is violet. The stamp is the only
+                gold thing on the page, it is only ever applied after a person
+                has checked your evidence — and it can be taken back if the
+                people you play with say it does not hold up.
               </p>
             </div>
 
@@ -151,8 +176,9 @@ export default async function LandingPage() {
               </div>
               <div className="slab mt-5 space-y-1.5 px-3 py-2.5">
                 <Spec label="Checked by">A person</Spec>
-                <Spec label="Evidence">Rank screenshot</Spec>
+                <Spec label="Evidence">Rank + challenge</Spec>
                 <Spec label="Expires">On rank change</Spec>
+                <Spec label="Revoked">On dispute</Spec>
               </div>
             </Record>
           </section>
@@ -182,14 +208,43 @@ export default async function LandingPage() {
             </div>
           </section>
 
+          {/* WHAT IS ON THE BOARD */}
+          <section className="mt-24">
+            <p className="font-mono text-micro tracking-[0.28em] text-accent uppercase">
+              On the board
+            </p>
+            <h2 className="mt-3 max-w-xl font-display text-title leading-tight font-bold text-paper sm:text-display">
+              A verified rank is the start, not the product
+            </h2>
+            <p className="mt-3 max-w-lg text-body text-muted">
+              Every LFG group in the city already has a thousand members and no
+              replies. The rest of Rankvow exists to fix that half.
+            </p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {FEATURES.map((feature, i) => (
+                <Record
+                  key={feature.title}
+                  deal={i * 80}
+                  className="p-4 pl-5"
+                  spineColor="var(--color-accent)"
+                >
+                  <h3 className="font-display text-lead font-bold text-paper">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-2 text-caption text-muted">{feature.body}</p>
+                </Record>
+              ))}
+            </div>
+          </section>
+
           {/* CLOSE */}
           <section className="mt-24 border-t border-line pt-14 text-center">
             <h2 className="font-display text-title leading-tight font-bold text-paper sm:text-display">
-              Find a squad tonight
+              Someone is online right now
             </h2>
             <p className="mx-auto mt-3 max-w-md text-body text-muted">
-              Profile, one screenshot, and you&apos;re in front of verified players
-              in your rank range.
+              Make a profile, clear the challenge once, and you are on a board
+              of verified players who are actually at their desks.
             </p>
             <div className="mt-7 flex justify-center">
               <ButtonLink href="/signup" size="lg" className="min-w-52">

@@ -29,7 +29,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: {
-    default: "Rankvow — Verified rank. Real squad.",
+    default: "Rankvow — Verified rank. Real matches.",
     template: "%s · Rankvow",
   },
   description:
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Rankvow",
-    title: "Rankvow — Verified rank. Real squad.",
+    title: "Rankvow — Verified rank. Real matches.",
     description:
       "Verified Apex Legends and Tekken 8 players in Lahore, matched by rank and by when they actually play.",
     images: [
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Rankvow — Verified rank. Real squad.",
+    title: "Rankvow — Verified rank. Real matches.",
     description:
       "Verified Apex Legends and Tekken 8 players in Lahore, matched by rank and by when they actually play.",
     images: ["/media/hero-poster.jpg"],

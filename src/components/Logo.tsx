@@ -47,7 +47,7 @@ export function Logo({
         </span>
         {showTagline && (
           <span className="mt-1.5 block font-mono text-micro tracking-[0.22em] text-accent uppercase">
-            Verified rank. Real squad.
+            Verified rank. Real matches.
           </span>
         )}
       </span>
