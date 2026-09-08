@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 
 import { clsx } from "@/lib/clsx";
-import { GAMES, isSquadGame } from "@/lib/ranks";
+import { GAMES, partyLabel } from "@/lib/ranks";
 import { GameGlyph } from "@/components/GameMark";
 
 /**
@@ -82,7 +82,7 @@ export function GameSelect({
                 {game}
               </span>
               <span className="font-mono text-micro tracking-wide text-faint uppercase">
-                {isSquadGame(game) ? "3-player squads" : "1v1 matches"}
+                {partyLabel(game)}
               </span>
             </span>
           </label>

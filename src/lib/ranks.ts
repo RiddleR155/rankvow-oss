@@ -257,6 +257,13 @@ export function maxPlayersNeeded(game: string | null | undefined): number {
   return 1;
 }
 
+/** How the game is played, for cards that describe the mechanic. */
+export function partyLabel(game: string | null | undefined): string {
+  return isSquadGame(game)
+    ? `${maxPlayersNeeded(game) + 1}-player squads`
+    : "1v1 matches";
+}
+
 /** Dropdown label for a slot count, e.g. "2 more" or "4 more — full team". */
 export function playersNeededLabel(
   game: string | null | undefined,
