@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
+import { isGame } from "@/lib/ranks";
 
 export type Credential = {
   game: string;
@@ -17,8 +18,13 @@ export type Credential = {
  * submission with its own `game`, so credentials are read from there rather
  * than duplicated onto the profile.
  *
- * Only the most recent approval per game counts: re-verifying Apex at a new
- * rank replaces the old Apex credential rather than adding a second one.
+ * Only the most recent approval per game counts: re-verifying at a new rank
+ * replaces that game's old credential rather than adding a second one.
+ *
+ * Credentials in retired games are held back. The row stays — a person really
+ * did check it, and if that game is ever offered again the credential returns
+ * with it — but showing a rank in a game the app no longer offers is noise on
+ * a profile and, worse, on the card people share.
  */
 export async function getCredentials(
   supabase: SupabaseClient<Database>,
@@ -34,7 +40,7 @@ export async function getCredentials(
   const latestPerGame = new Map<string, Credential>();
 
   for (const row of data ?? []) {
-    if (latestPerGame.has(row.game)) continue;
+    if (!isGame(row.game) || latestPerGame.has(row.game)) continue;
     latestPerGame.set(row.game, {
       game: row.game,
       rank: row.claimed_rank,
@@ -74,6 +80,7 @@ export async function getVerifiedRankMap(
 
   // Newest first, so the first row for a (player, game) pair is the current one.
   for (const row of data ?? []) {
+    if (!isGame(row.game)) continue;
     const key = credentialKey(row.user_id, row.game);
     if (!map.has(key)) map.set(key, row.claimed_rank);
   }

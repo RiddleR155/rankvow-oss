@@ -2,6 +2,7 @@ import { createClient as createBrowserlessClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/database.types";
 import { isSupabaseConfigured } from "@/lib/auth";
+import { isGame } from "@/lib/ranks";
 
 export type PublicCard = {
   username: string;
@@ -48,15 +49,23 @@ export async function getPublicCard(
 
   if (error || rows.length === 0) return null;
 
+  const credentials = rows
+    .filter((row) => isGame(row.game))
+    .map((row) => ({
+      game: row.game,
+      rank: row.rank,
+      verifiedAt: row.verified_at,
+    }));
+
+  // Everything they hold is in a retired game, so there is nothing to show.
+  // A card with a seal and no ranks reads worse than no card at all.
+  if (credentials.length === 0) return null;
+
   return {
     username: rows[0].username,
     avatarUrl: rows[0].avatar_url,
     mainGame: rows[0].main_game,
     memberSince: rows[0].member_since,
-    credentials: rows.map((row) => ({
-      game: row.game,
-      rank: row.rank,
-      verifiedAt: row.verified_at,
-    })),
+    credentials,
   };
 }
