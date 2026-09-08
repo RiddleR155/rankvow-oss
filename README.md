@@ -9,7 +9,7 @@ human before it earns a seal.
 
 Two games, two different mechanics on shared infrastructure:
 
-- **Apex Legends** — squad finding. Listings carry a slot count, mic matters
+- **Valorant** — team finding. Listings carry a slot count, mic matters
   mid-match, and one listing can fill with several people in a group thread.
 - **Tekken 8** — 1v1 opponent finding. No slot count, mic is optional and only
   for arranging a set, and one accept closes the listing.
@@ -110,9 +110,11 @@ than in the UI:
 - **A screenshot alone proves nothing, so it carries a challenge.** The
   database mints a per-player, per-game code that expires in 30 minutes and a
   trigger stamps it onto the submission — the app never supplies it. Tekken
-  puts the code in the profile comment; Apex has no text field, so the code
-  deterministically selects three banner trackers in a set order. Old, borrowed
-  and downloaded screenshots all fail.
+  puts the code in the profile comment. Valorant has no text on its career
+  screen and its titles are owned items, so the code becomes the name of a
+  crosshair profile — free text every account has, but on a different screen,
+  which is why Valorant alone submits two shots. Old, borrowed and downloaded
+  screenshots all fail.
 - **Every screenshot is fingerprinted.** An average hash is computed in the
   browser, so the same image on two accounts is flagged to the reviewer.
 - **Blocking is enforced in RLS**, symmetric, and covers listings, join

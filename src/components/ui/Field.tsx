@@ -36,7 +36,9 @@ export function Field({
         className="flex items-baseline gap-2 font-mono text-micro tracking-[0.2em] text-faint uppercase"
       >
         {label}
-        {optional && <span className="normal-case tracking-normal">— optional</span>}
+        {optional && (
+          <span className="normal-case tracking-normal">— optional</span>
+        )}
       </label>
       {children}
       {hint && <p className="text-caption text-muted">{hint}</p>}
@@ -50,18 +52,25 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
-    <textarea {...props} className={clsx(controlClass, "resize-y", className)} />
+    <textarea
+      {...props}
+      className={clsx(controlClass, "resize-y", className)}
+    />
   );
 }
 
-export function Select({ className, children, ...props }: ComponentProps<"select">) {
+export function Select({
+  className,
+  children,
+  ...props
+}: ComponentProps<"select">) {
   return (
     <select
       {...props}
       className={clsx(
         controlClass,
         "appearance-none bg-[image:var(--caret)] bg-[length:10px] bg-[position:right_0.9rem_center] bg-no-repeat pr-9",
-        "[--caret:url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 6\"><path d=\"M1 1l4 4 4-4\" stroke=\"%239A9AAE\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/></svg>')]",
+        '[--caret:url(\'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="%239A9AAE" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>\')]',
         className,
       )}
     >
@@ -96,7 +105,9 @@ export function CheckRow({
           {label}
         </span>
         {description && (
-          <span className="mt-0.5 block text-caption text-muted">{description}</span>
+          <span className="mt-0.5 block text-caption text-muted">
+            {description}
+          </span>
         )}
       </span>
     </label>

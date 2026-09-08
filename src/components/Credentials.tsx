@@ -40,9 +40,15 @@ export function Credentials({
                 "flex flex-wrap items-center gap-x-3 gap-y-1 border border-line bg-ink/50 px-3 py-2.5",
                 "border-l-2",
               )}
-              style={{ borderLeftColor: tierColor(credential.game, credential.rank) }}
+              style={{
+                borderLeftColor: tierColor(credential.game, credential.rank),
+              }}
             >
-              <GameGlyph game={credential.game} size={14} className="text-faint" />
+              <GameGlyph
+                game={credential.game}
+                size={14}
+                className="text-faint"
+              />
               <span className="font-mono text-micro tracking-[0.14em] text-muted uppercase">
                 {credential.game}
               </span>

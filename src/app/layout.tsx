@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: "%s · Rankvow",
   },
   description:
-    "Rankvow helps verified Apex Legends and Tekken 8 players in Lahore find real squadmates and opponents at their own rank.",
+    "Rankvow helps verified Tekken 8 and Valorant players in Lahore find real opponents and teammates at their own rank.",
   applicationName: "Rankvow",
   manifest: "/manifest.webmanifest",
   // This link's first life is being pasted into a WhatsApp or Discord group,
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     siteName: "Rankvow",
     title: "Rankvow — Verified rank. Real matches.",
     description:
-      "Verified Apex Legends and Tekken 8 players in Lahore, matched by rank and by when they actually play.",
+      "Verified Tekken 8 and Valorant players in Lahore, matched by rank and by when they actually play.",
     images: [
       {
         url: "/media/hero-poster.jpg",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Rankvow — Verified rank. Real matches.",
     description:
-      "Verified Apex Legends and Tekken 8 players in Lahore, matched by rank and by when they actually play.",
+      "Verified Tekken 8 and Valorant players in Lahore, matched by rank and by when they actually play.",
     images: ["/media/hero-poster.jpg"],
   },
   appleWebApp: {

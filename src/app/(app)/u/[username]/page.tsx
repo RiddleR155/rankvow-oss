@@ -35,7 +35,9 @@ export default async function PublicProfilePage({
   const profile = data as ProfileRow;
   const isSelf = profile.id === user.id;
   const credentials = await getCredentials(supabase, profile.id);
-  const blocked = isSelf ? false : await isBlocked(supabase, user.id, profile.id);
+  const blocked = isSelf
+    ? false
+    : await isBlocked(supabase, user.id, profile.id);
 
   return (
     <div>
@@ -54,7 +56,10 @@ export default async function PublicProfilePage({
         <div className="space-y-5">
           {credentials.length > 0 && (
             <Record className="p-5 pl-6" spineColor="var(--color-seal)">
-              <Credentials credentials={credentials} currentGame={profile.main_game} />
+              <Credentials
+                credentials={credentials}
+                currentGame={profile.main_game}
+              />
             </Record>
           )}
 

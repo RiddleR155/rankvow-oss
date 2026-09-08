@@ -60,7 +60,9 @@ export async function generateMetadata({
  * and the stamp is what does the arguing. It shows only what a human confirmed;
  * availability, languages, city and contact details stay behind the login.
  */
-export default async function PublicCardPage({ params }: PageProps<"/p/[username]">) {
+export default async function PublicCardPage({
+  params,
+}: PageProps<"/p/[username]">) {
   const { username } = await params;
   const card = await getPublicCard(username);
 
@@ -103,7 +105,10 @@ export default async function PublicCardPage({ params }: PageProps<"/p/[username
                 className="border-l-2 pl-4"
                 style={
                   {
-                    borderLeftColor: tierColor(credential.game, credential.rank),
+                    borderLeftColor: tierColor(
+                      credential.game,
+                      credential.rank,
+                    ),
                   } as CSSProperties
                 }
               >

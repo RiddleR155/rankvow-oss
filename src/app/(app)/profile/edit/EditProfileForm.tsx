@@ -31,20 +31,30 @@ export function EditProfileForm({
 }) {
   const [state, formAction] = useActionState(updateProfile, idleState);
   const [game, setGame] = useState(profile.main_game);
-  const [rank, setRank] = useState(profile.rank ?? defaultRank(profile.main_game));
+  const [rank, setRank] = useState(
+    profile.rank ?? defaultRank(profile.main_game),
+  );
 
   function pickGame(next: string) {
     setGame(next);
     // The ladders don't overlap, so a game switch always means a new rank.
-    setRank(next === profile.main_game ? (profile.rank ?? defaultRank(next)) : defaultRank(next));
+    setRank(
+      next === profile.main_game
+        ? (profile.rank ?? defaultRank(next))
+        : defaultRank(next),
+    );
   }
 
   const sealAtRisk =
-    profile.is_verified && (rank !== profile.rank || game !== profile.main_game);
+    profile.is_verified &&
+    (rank !== profile.rank || game !== profile.main_game);
 
   return (
     <form action={formAction} className="space-y-6">
-      <AvatarPicker initialUrl={profile.avatar_url} username={profile.username} />
+      <AvatarPicker
+        initialUrl={profile.avatar_url}
+        username={profile.username}
+      />
 
       <Field label="Username" htmlFor="username">
         <Input
@@ -64,7 +74,12 @@ export function EditProfileForm({
       </Field>
 
       <Field label="City" htmlFor="city">
-        <Input id="city" name="city" required defaultValue={profile.city ?? ""} />
+        <Input
+          id="city"
+          name="city"
+          required
+          defaultValue={profile.city ?? ""}
+        />
       </Field>
 
       <div className="grid gap-6 sm:grid-cols-2">
@@ -161,7 +176,12 @@ export function EditProfileForm({
 
         <div className="grid gap-5 sm:grid-cols-2">
           {HANDLE_FIELDS.map((field) => (
-            <Field key={field.key} label={field.label} htmlFor={field.key} optional>
+            <Field
+              key={field.key}
+              label={field.label}
+              htmlFor={field.key}
+              optional
+            >
               <Input
                 id={field.key}
                 name={field.key}

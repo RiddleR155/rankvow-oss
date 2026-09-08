@@ -31,7 +31,10 @@ export function GameSelect({
         return (
           <label
             key={game}
-            className={clsx("block", disabled ? "cursor-not-allowed" : "cursor-pointer")}
+            className={clsx(
+              "block",
+              disabled ? "cursor-not-allowed" : "cursor-pointer",
+            )}
           >
             <input
               type="radio"
@@ -54,7 +57,9 @@ export function GameSelect({
               )}
               style={
                 selected
-                  ? ({ "--spine-color": "var(--color-accent)" } as CSSProperties)
+                  ? ({
+                      "--spine-color": "var(--color-accent)",
+                    } as CSSProperties)
                   : undefined
               }
             >

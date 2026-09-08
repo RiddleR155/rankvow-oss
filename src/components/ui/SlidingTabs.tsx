@@ -33,7 +33,9 @@ export function SlidingTabs({
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   const buttonsRef = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [marker, setMarker] = useState<{ left: number; width: number } | null>(null);
+  const [marker, setMarker] = useState<{ left: number; width: number } | null>(
+    null,
+  );
 
   const measure = () => {
     const list = listRef.current;

@@ -35,14 +35,23 @@ const ITEMS: Omit<Item, "badge" | "stamp">[] = [
   { href: "/profile", label: "Profile", index: "05", Icon: ProfileIcon },
 ];
 
-function useItems(pending: number, isAdmin: boolean, isVerified: boolean): Item[] {
+function useItems(
+  pending: number,
+  isAdmin: boolean,
+  isVerified: boolean,
+): Item[] {
   const items: Item[] = ITEMS.map((item) => {
     if (item.href === "/requests") return { ...item, badge: pending };
     if (item.href === "/profile") return { ...item, stamp: isVerified };
     return item;
   });
   if (isAdmin) {
-    items.push({ href: "/admin", label: "Queue", index: "06", Icon: AdminIcon });
+    items.push({
+      href: "/admin",
+      label: "Queue",
+      index: "06",
+      Icon: AdminIcon,
+    });
   }
   return items;
 }

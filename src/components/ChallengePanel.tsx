@@ -46,7 +46,11 @@ export function ChallengePanel({ game }: { game: string }) {
         });
         return;
       }
-      setState({ game, challenge: challengeFor(game, data as string), error: null });
+      setState({
+        game,
+        challenge: challengeFor(game, data as string),
+        error: null,
+      });
     }
 
     void load();
@@ -62,7 +66,9 @@ export function ChallengePanel({ game }: { game: string }) {
         Step 1 — prove it&apos;s you
       </p>
 
-      {error && <p className="mt-3 font-mono text-micro text-danger">{error}</p>}
+      {error && (
+        <p className="mt-3 font-mono text-micro text-danger">{error}</p>
+      )}
 
       {!challenge && !error && (
         <div className="mt-4 space-y-2">
@@ -76,6 +82,22 @@ export function ChallengePanel({ game }: { game: string }) {
           <p className="mt-3 text-body text-muted">
             Open Tekken 8 → <span className="text-paper">Player Profile</span> →
             set your <span className="text-paper">comment</span> to this code:
+          </p>
+          <p className="mt-3 inline-block border border-seal-deep/60 bg-seal/10 px-4 py-2.5 font-mono text-lead font-bold tracking-[0.24em] text-seal">
+            {challenge.value}
+          </p>
+        </>
+      )}
+
+      {challenge?.kind === "crosshair" && (
+        <>
+          <p className="mt-3 text-body text-muted">
+            Valorant&apos;s career screen has no text field, so the code goes in
+            a crosshair profile name:{" "}
+            <span className="text-paper">Settings</span> →{" "}
+            <span className="text-paper">Crosshair</span> →{" "}
+            <span className="text-paper">Crosshair Profile</span> → rename it to
+            this:
           </p>
           <p className="mt-3 inline-block border border-seal-deep/60 bg-seal/10 px-4 py-2.5 font-mono text-lead font-bold tracking-[0.24em] text-seal">
             {challenge.value}
@@ -110,8 +132,9 @@ export function ChallengePanel({ game }: { game: string }) {
 
       {challenge && (
         <p className="mt-4 font-mono text-micro tracking-wide text-faint uppercase">
-          Expires in 30 minutes · both this and your rank must be visible in the
-          shot
+          {challenge.kind === "crosshair"
+            ? "Expires in 30 minutes · send the crosshair screen and your career screen"
+            : "Expires in 30 minutes · both this and your rank must be visible in the shot"}
         </p>
       )}
     </Record>

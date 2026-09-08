@@ -20,7 +20,10 @@ export const metadata: Metadata = { title: "Chat" };
 
 type Participant = {
   user_id: string;
-  profile: Pick<ProfileRow, "id" | "username" | "avatar_url" | "rank" | "is_verified"> | null;
+  profile: Pick<
+    ProfileRow,
+    "id" | "username" | "avatar_url" | "rank" | "is_verified"
+  > | null;
 };
 
 export default async function ChatThreadPage({
@@ -117,7 +120,10 @@ export default async function ChatThreadPage({
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-display text-lead font-bold text-paper">
             {others.length === 0 && "Empty thread"}
             {others.map((row) => (
-              <span key={row.user_id} className="inline-flex items-center gap-1">
+              <span
+                key={row.user_id}
+                className="inline-flex items-center gap-1"
+              >
                 {row.profile?.username ?? "unknown"}
                 {row.profile?.is_verified && <VerifiedSeal size={13} />}
               </span>
@@ -146,13 +152,13 @@ export default async function ChatThreadPage({
                 {row.profile?.username ?? "Their"} contact
               </p>
               <div className="mt-3 space-y-1.5">
-                {HANDLE_FIELDS.filter((field) => theirHandles[index][field.key]).map(
-                  (field) => (
-                    <Spec key={field.key} label={field.label}>
-                      {theirHandles[index][field.key]}
-                    </Spec>
-                  ),
-                )}
+                {HANDLE_FIELDS.filter(
+                  (field) => theirHandles[index][field.key],
+                ).map((field) => (
+                  <Spec key={field.key} label={field.label}>
+                    {theirHandles[index][field.key]}
+                  </Spec>
+                ))}
               </div>
             </Record>
           ) : null,

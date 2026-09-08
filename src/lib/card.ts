@@ -21,7 +21,9 @@ export type PublicCard = {
  * Returns null for anybody who has never been verified — there is no card to
  * show, and publishing an empty one would be exposure without benefit.
  */
-export async function getPublicCard(username: string): Promise<PublicCard | null> {
+export async function getPublicCard(
+  username: string,
+): Promise<PublicCard | null> {
   if (!isSupabaseConfigured()) return null;
 
   const supabase = createBrowserlessClient<Database>(

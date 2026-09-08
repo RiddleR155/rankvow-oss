@@ -56,7 +56,9 @@ export function Reticle() {
       y = event.clientY;
 
       const target = event.target as HTMLElement | null;
-      setHot(Boolean(target?.closest("a, button, input, select, textarea, label")));
+      setHot(
+        Boolean(target?.closest("a, button, input, select, textarea, label")),
+      );
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
@@ -95,7 +97,10 @@ export function Reticle() {
   const scale = pressed ? 0.82 : hot ? 1.35 : 1;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100]">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-[100]"
+    >
       <div
         ref={ringRef}
         className="absolute left-0 top-0 will-change-transform"

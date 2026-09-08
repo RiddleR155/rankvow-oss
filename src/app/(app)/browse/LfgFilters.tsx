@@ -29,7 +29,9 @@ export function LfgFilters({
 
   function navigate(next: URLSearchParams) {
     startTransition(() => {
-      router.replace(next.size ? `/browse?${next}` : "/browse", { scroll: false });
+      router.replace(next.size ? `/browse?${next}` : "/browse", {
+        scroll: false,
+      });
     });
   }
 
@@ -70,7 +72,12 @@ export function LfgFilters({
       <form method="get" action="/browse">
         <input type="hidden" name="game" value={game} />
 
-        <div className={clsx("grid gap-2", squad ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")}>
+        <div
+          className={clsx(
+            "grid gap-2",
+            squad ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3",
+          )}
+        >
           <Select
             name="rank"
             aria-label="Rank range includes"

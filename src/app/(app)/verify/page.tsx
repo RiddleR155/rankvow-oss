@@ -14,7 +14,9 @@ import { VerifyForm } from "./VerifyForm";
 
 export const metadata: Metadata = { title: "Verify rank" };
 
-export default async function VerifyPage({ searchParams }: PageProps<"/verify">) {
+export default async function VerifyPage({
+  searchParams,
+}: PageProps<"/verify">) {
   const { supabase, user, profile } = await requireProfile();
   const { from } = await searchParams;
 
@@ -93,12 +95,19 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verify">)
         <div className="space-y-5">
           {credentials.length > 0 && (
             <Record className="p-5 pl-6" spineColor="var(--color-seal)">
-              <Credentials credentials={credentials} currentGame={profile.main_game} />
+              <Credentials
+                credentials={credentials}
+                currentGame={profile.main_game}
+              />
             </Record>
           )}
 
           {signedShots.map(({ row, url }) => (
-            <Record key={row.id} className="p-4 pl-5" spineColor="var(--color-seal)">
+            <Record
+              key={row.id}
+              className="p-4 pl-5"
+              spineColor="var(--color-seal)"
+            >
               <div className="flex items-center gap-3">
                 <VerifiedSeal size={22} />
                 <div>
@@ -107,7 +116,9 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verify">)
                   </p>
                   <p className="mt-0.5 font-mono text-micro tracking-wide text-faint uppercase">
                     You claimed {row.claimed_rank} ·{" "}
-                    <span suppressHydrationWarning>{timeAgo(row.submitted_at)}</span>
+                    <span suppressHydrationWarning>
+                      {timeAgo(row.submitted_at)}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -125,7 +136,11 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verify">)
           ))}
 
           {rejected.map((row) => (
-            <Record key={row.id} className="p-4 pl-5" spineColor="var(--color-danger)">
+            <Record
+              key={row.id}
+              className="p-4 pl-5"
+              spineColor="var(--color-danger)"
+            >
               <p className="font-display text-lead font-bold text-paper">
                 {row.game} — rejected
               </p>

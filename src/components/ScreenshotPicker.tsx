@@ -16,7 +16,14 @@ import { Button } from "@/components/ui/Button";
  * storage path. The path — not a URL — is what the verification row stores;
  * viewers get a short-lived signed URL generated server-side.
  */
-export function ScreenshotPicker({ name = "screenshot_url" }: { name?: string }) {
+export function ScreenshotPicker({
+  name = "screenshot_url",
+  hashName = "screenshot_hash",
+}: {
+  name?: string;
+  /** null for shots that are not checked against previous submissions. */
+  hashName?: string | null;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState("");
   const [hash, setHash] = useState("");
@@ -27,7 +34,11 @@ export function ScreenshotPicker({ name = "screenshot_url" }: { name?: string })
   async function onPick(file: File) {
     setError(null);
 
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type as (typeof ACCEPTED_IMAGE_TYPES)[number])) {
+    if (
+      !ACCEPTED_IMAGE_TYPES.includes(
+        file.type as (typeof ACCEPTED_IMAGE_TYPES)[number],
+      )
+    ) {
       setError("Use a PNG, JPG or WebP screenshot.");
       return;
     }
@@ -72,7 +83,7 @@ export function ScreenshotPicker({ name = "screenshot_url" }: { name?: string })
   return (
     <div className="space-y-3">
       <input type="hidden" name={name} value={path} />
-      <input type="hidden" name="screenshot_hash" value={hash} />
+      {hashName && <input type="hidden" name={hashName} value={hash} />}
       <input
         ref={inputRef}
         type="file"

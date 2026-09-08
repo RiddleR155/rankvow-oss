@@ -10,14 +10,15 @@ export type LfgMode = "ranked" | "casual";
 export type LfgStatus = "open" | "filled" | "expired";
 export type ResponseStatus = "pending" | "accepted" | "declined";
 export type ReportReason =
-  | "harassment"
-  | "cheating"
-  | "fake_rank"
-  | "spam"
-  | "impersonation"
-  | "other";
+  "harassment" | "cheating" | "fake_rank" | "spam" | "impersonation" | "other";
 export type ReportStatus = "open" | "actioned" | "dismissed";
 export type MatchVerdict = "matched" | "below";
+
+export type GameRequestRow = {
+  user_id: string;
+  game: string;
+  created_at: string;
+};
 
 export type MatchConfirmationRow = {
   id: string;
@@ -92,7 +93,7 @@ export type ProfileRow = {
   is_verified: boolean;
   is_admin: boolean;
   created_at: string;
-}
+};
 
 export type RankVerificationRow = {
   id: string;
@@ -103,11 +104,12 @@ export type RankVerificationRow = {
   status: VerificationStatus;
   challenge_code: string | null;
   screenshot_hash: string | null;
+  challenge_screenshot_url: string | null;
   reviewed_by: string | null;
   review_note: string | null;
   submitted_at: string;
   reviewed_at: string | null;
-}
+};
 
 export type LfgPostRow = {
   id: string;
@@ -125,7 +127,7 @@ export type LfgPostRow = {
   note: string | null;
   status: LfgStatus;
   created_at: string;
-}
+};
 
 export type LfgResponseRow = {
   id: string;
@@ -133,19 +135,19 @@ export type LfgResponseRow = {
   responder_id: string;
   status: ResponseStatus;
   created_at: string;
-}
+};
 
 export type ChatThreadRow = {
   id: string;
   lfg_post_id: string | null;
   created_at: string;
-}
+};
 
 export type ChatParticipantRow = {
   thread_id: string;
   user_id: string;
   joined_at: string;
-}
+};
 
 export type MessageRow = {
   id: string;
@@ -153,9 +155,13 @@ export type MessageRow = {
   sender_id: string;
   content: string;
   created_at: string;
-}
+};
 
-type Relationship<Name extends string, Column extends string, Ref extends string> = {
+type Relationship<
+  Name extends string,
+  Column extends string,
+  Ref extends string,
+> = {
   foreignKeyName: Name;
   columns: [Column];
   isOneToOne: false;
@@ -187,8 +193,16 @@ export type Database = {
         > &
           Partial<RankVerificationRow>,
         [
-          Relationship<"rank_verifications_user_id_fkey", "user_id", "profiles">,
-          Relationship<"rank_verifications_reviewed_by_fkey", "reviewed_by", "profiles">,
+          Relationship<
+            "rank_verifications_user_id_fkey",
+            "user_id",
+            "profiles"
+          >,
+          Relationship<
+            "rank_verifications_reviewed_by_fkey",
+            "reviewed_by",
+            "profiles"
+          >,
         ]
       >;
       lfg_posts: Table<
@@ -205,20 +219,38 @@ export type Database = {
         Pick<LfgResponseRow, "lfg_post_id" | "responder_id"> &
           Partial<LfgResponseRow>,
         [
-          Relationship<"lfg_responses_lfg_post_id_fkey", "lfg_post_id", "lfg_posts">,
-          Relationship<"lfg_responses_responder_id_fkey", "responder_id", "profiles">,
+          Relationship<
+            "lfg_responses_lfg_post_id_fkey",
+            "lfg_post_id",
+            "lfg_posts"
+          >,
+          Relationship<
+            "lfg_responses_responder_id_fkey",
+            "responder_id",
+            "profiles"
+          >,
         ]
       >;
       chat_threads: Table<
         ChatThreadRow,
         Partial<ChatThreadRow>,
-        [Relationship<"chat_threads_lfg_post_id_fkey", "lfg_post_id", "lfg_posts">]
+        [
+          Relationship<
+            "chat_threads_lfg_post_id_fkey",
+            "lfg_post_id",
+            "lfg_posts"
+          >,
+        ]
       >;
       chat_participants: Table<
         ChatParticipantRow,
         Partial<ChatParticipantRow>,
         [
-          Relationship<"chat_participants_thread_id_fkey", "thread_id", "chat_threads">,
+          Relationship<
+            "chat_participants_thread_id_fkey",
+            "thread_id",
+            "chat_threads"
+          >,
           Relationship<"chat_participants_user_id_fkey", "user_id", "profiles">,
         ]
       >;
@@ -230,9 +262,21 @@ export type Database = {
         > &
           Partial<MatchConfirmationRow>,
         [
-          Relationship<"match_confirmations_thread_id_fkey", "thread_id", "chat_threads">,
-          Relationship<"match_confirmations_rater_id_fkey", "rater_id", "profiles">,
-          Relationship<"match_confirmations_rated_id_fkey", "rated_id", "profiles">,
+          Relationship<
+            "match_confirmations_thread_id_fkey",
+            "thread_id",
+            "chat_threads"
+          >,
+          Relationship<
+            "match_confirmations_rater_id_fkey",
+            "rater_id",
+            "profiles"
+          >,
+          Relationship<
+            "match_confirmations_rated_id_fkey",
+            "rated_id",
+            "profiles"
+          >,
         ]
       >;
       squad_nights: Table<
@@ -243,9 +287,14 @@ export type Database = {
       >;
       squad_night_rsvps: Table<
         SquadNightRsvpRow,
-        Pick<SquadNightRsvpRow, "night_id" | "user_id"> & Partial<SquadNightRsvpRow>,
+        Pick<SquadNightRsvpRow, "night_id" | "user_id"> &
+          Partial<SquadNightRsvpRow>,
         [
-          Relationship<"squad_night_rsvps_night_id_fkey", "night_id", "squad_nights">,
+          Relationship<
+            "squad_night_rsvps_night_id_fkey",
+            "night_id",
+            "squad_nights"
+          >,
           Relationship<"squad_night_rsvps_user_id_fkey", "user_id", "profiles">,
         ]
       >;
@@ -264,11 +313,17 @@ export type Database = {
       >;
       reports: Table<
         ReportRow,
-        Pick<ReportRow, "reporter_id" | "reported_id" | "reason"> & Partial<ReportRow>,
+        Pick<ReportRow, "reporter_id" | "reported_id" | "reason"> &
+          Partial<ReportRow>,
         [
           Relationship<"reports_reporter_id_fkey", "reporter_id", "profiles">,
           Relationship<"reports_reported_id_fkey", "reported_id", "profiles">,
         ]
+      >;
+      game_requests: Table<
+        GameRequestRow,
+        Pick<GameRequestRow, "user_id" | "game"> & Partial<GameRequestRow>,
+        [Relationship<"game_requests_user_id_fkey", "user_id", "profiles">]
       >;
       messages: Table<
         MessageRow,
@@ -289,11 +344,22 @@ export type Database = {
         Returns: boolean;
       };
       review_verification: {
-        Args: { p_verification_id: string; p_approve: boolean; p_note?: string };
+        Args: {
+          p_verification_id: string;
+          p_approve: boolean;
+          p_note?: string;
+        };
         Returns: undefined;
       };
       accept_lfg_response: { Args: { p_response_id: string }; Returns: string };
-      ensure_verification_challenge: { Args: { p_game: string }; Returns: string };
+      ensure_verification_challenge: {
+        Args: { p_game: string };
+        Returns: string;
+      };
+      game_request_tally: {
+        Args: Record<string, never>;
+        Returns: { game: string; votes: number; mine: boolean }[];
+      };
       screenshot_duplicates: {
         Args: { p_verification_id: string };
         Returns: {
@@ -339,7 +405,10 @@ export type Database = {
           verified_at: string | null;
         }[];
       };
-      thread_has_block: { Args: { tid: string; uid: string }; Returns: boolean };
+      thread_has_block: {
+        Args: { tid: string; uid: string };
+        Returns: boolean;
+      };
       review_report: {
         Args: { p_report_id: string; p_status: ReportStatus; p_note?: string };
         Returns: undefined;
@@ -357,4 +426,4 @@ export type Database = {
     };
     CompositeTypes: { [_ in never]: never };
   };
-}
+};

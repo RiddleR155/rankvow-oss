@@ -19,12 +19,12 @@ const STEPS = [
   {
     n: "01",
     title: "Take today's challenge",
-    body: "Rankvow mints a code for you. In Tekken 8 it goes in your profile comment; in Apex it becomes three named trackers in a set order.",
+    body: "Rankvow mints a code for you. In Tekken 8 it goes in your profile comment; in Valorant it becomes the name of a crosshair profile.",
   },
   {
     n: "02",
     title: "Screenshot it",
-    body: "One capture showing your rank and the challenge together. An old screenshot, a friend's, or one off Google will not carry it.",
+    body: "Your rank screen with the code visible. Valorant keeps the two on separate screens, so that one sends both. An old screenshot, a friend's, or one off Google carries neither.",
   },
   {
     n: "03",
@@ -82,7 +82,7 @@ export default async function LandingPage() {
               className="rise font-mono text-micro tracking-[0.34em] text-accent uppercase"
               style={{ "--d": "120ms" } as CSSProperties}
             >
-              Lahore · Apex Legends &amp; Tekken 8
+              Lahore · Tekken 8 &amp; Valorant
             </p>
 
             <h1 className="mt-5 font-display text-[3.25rem] leading-[0.92] font-bold tracking-[-0.03em] text-paper sm:text-[5.5rem]">
@@ -106,7 +106,8 @@ export default async function LandingPage() {
             >
               Rank is a broken signal when boosting is normal. Rankvow checks it
               against a challenge only you can complete, then puts you in front
-              of players at your level — a squad in Apex, an opponent in Tekken.
+              of players at your level — an opponent in Tekken, a team in
+              Valorant.
             </p>
 
             <div
@@ -254,7 +255,7 @@ export default async function LandingPage() {
           </section>
 
           <footer className="mt-20 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 font-mono text-micro tracking-wide text-faint uppercase">
-            <span>Rankvow · Apex Legends &amp; Tekken 8 · Pakistan</span>
+            <span>Rankvow · Tekken 8 &amp; Valorant · Pakistan</span>
             <Link href="/login" className="text-accent-lite hover:underline">
               Log in
             </Link>

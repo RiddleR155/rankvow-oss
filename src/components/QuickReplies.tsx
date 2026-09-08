@@ -37,10 +37,12 @@ export function QuickReplies({
   ];
 
   // Only offer to share what they have actually filled in.
-  const shares = HANDLE_FIELDS.filter((field) => handles[field.key]).map((field) => ({
-    label: field.label,
-    text: `${field.share} ${handles[field.key]}`,
-  }));
+  const shares = HANDLE_FIELDS.filter((field) => handles[field.key]).map(
+    (field) => ({
+      label: field.label,
+      text: `${field.share} ${handles[field.key]}`,
+    }),
+  );
 
   const chip = clsx(
     "inline-flex min-h-8 items-center border border-line bg-ink-700/60 px-3",
@@ -55,7 +57,12 @@ export function QuickReplies({
     <div className={clsx("space-y-2", className)}>
       <div className="flex flex-wrap gap-2">
         {openers.map((text) => (
-          <button key={text} type="button" onClick={() => onPick(text)} className={chip}>
+          <button
+            key={text}
+            type="button"
+            onClick={() => onPick(text)}
+            className={chip}
+          >
             {text}
           </button>
         ))}
@@ -75,7 +82,10 @@ export function QuickReplies({
 
         {shares.length === 0 && (
           <p className="font-mono text-micro tracking-wide text-faint uppercase">
-            <Link href="/profile/edit" className="text-accent-lite hover:underline">
+            <Link
+              href="/profile/edit"
+              className="text-accent-lite hover:underline"
+            >
               Add your Discord / IGN
             </Link>{" "}
             to share it in one tap

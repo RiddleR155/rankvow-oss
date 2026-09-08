@@ -40,7 +40,10 @@ export default async function ProfilePage() {
         <div className="space-y-5">
           <Record className="p-5 pl-6" spineColor="var(--color-seal)">
             {credentials.length > 0 ? (
-              <Credentials credentials={credentials} currentGame={profile.main_game} />
+              <Credentials
+                credentials={credentials}
+                currentGame={profile.main_game}
+              />
             ) : (
               <>
                 <div className="flex items-center gap-3">
@@ -50,15 +53,17 @@ export default async function ProfilePage() {
                   </p>
                 </div>
                 <p className="mt-2 text-body text-muted">
-                  One screenshot of your rank screen and a person checks it. It is
-                  the only thing that separates your profile from a claim.
+                  One screenshot of your rank screen and a person checks it. It
+                  is the only thing that separates your profile from a claim.
                 </p>
               </>
             )}
 
             <div className="mt-5">
               <ButtonLink href="/verify" size="sm">
-                {credentials.length > 0 ? "Verify another game" : "Verify your rank"}
+                {credentials.length > 0
+                  ? "Verify another game"
+                  : "Verify your rank"}
               </ButtonLink>
             </div>
           </Record>
@@ -83,7 +88,11 @@ export default async function ProfilePage() {
             </div>
 
             <form action={signOut} className="mt-5">
-              <SubmitButton variant="ghost" size="sm" pendingLabel="Logging out">
+              <SubmitButton
+                variant="ghost"
+                size="sm"
+                pendingLabel="Logging out"
+              >
                 Log out
               </SubmitButton>
             </form>

@@ -138,7 +138,9 @@ export function BlankRecord({
       <p className="font-mono text-micro tracking-[0.24em] text-faint uppercase">
         No records
       </p>
-      <p className="mt-3 font-display text-title font-bold text-paper">{title}</p>
+      <p className="mt-3 font-display text-title font-bold text-paper">
+        {title}
+      </p>
       <p className="mx-auto mt-2 max-w-sm text-body text-muted">{body}</p>
       {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>

@@ -4,7 +4,14 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { formatNight, nightState } from "@/lib/nights";
 import type { SquadNightRow } from "@/lib/database.types";
-import { BlankRecord, Record, ScreenHeader, Slab, Spec, Tag } from "@/components/ui/Record";
+import {
+  BlankRecord,
+  Record,
+  ScreenHeader,
+  Slab,
+  Spec,
+  Tag,
+} from "@/components/ui/Record";
 import { GameGlyph } from "@/components/GameMark";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { deleteNight } from "./actions";
@@ -60,11 +67,16 @@ export default async function NightsPage() {
                   deal={index * 80}
                   className="p-4 pl-5"
                   spineColor={
-                    state === "live" ? "var(--color-positive)" : "var(--color-accent)"
+                    state === "live"
+                      ? "var(--color-positive)"
+                      : "var(--color-accent)"
                   }
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <Tag icon={<GameGlyph game={night.game} size={12} />} tone="accent">
+                    <Tag
+                      icon={<GameGlyph game={night.game} size={12} />}
+                      tone="accent"
+                    >
                       {night.game}
                     </Tag>
                     {state === "live" && (
@@ -91,9 +103,16 @@ export default async function NightsPage() {
                     </p>
                   )}
 
-                  <form action={deleteNight} className="mt-4 border-t border-line pt-3.5">
+                  <form
+                    action={deleteNight}
+                    className="mt-4 border-t border-line pt-3.5"
+                  >
                     <input type="hidden" name="night_id" value={night.id} />
-                    <SubmitButton variant="danger" size="sm" pendingLabel="Removing">
+                    <SubmitButton
+                      variant="danger"
+                      size="sm"
+                      pendingLabel="Removing"
+                    >
                       Cancel this night
                     </SubmitButton>
                   </form>

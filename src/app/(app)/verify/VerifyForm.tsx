@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { submitVerification } from "./actions";
 import { idleState } from "@/lib/action-state";
 import { defaultRank, ranksDescending } from "@/lib/ranks";
+import { needsChallengeShot } from "@/lib/challenge";
 import { ScreenshotPicker } from "@/components/ScreenshotPicker";
 import { ChallengePanel } from "@/components/ChallengePanel";
 import { GameSelect } from "@/components/GameSelect";
@@ -33,10 +34,15 @@ export function VerifyForm({
   function pickGame(next: string) {
     setGame(next);
     // The ladders don't overlap, so a game switch always means a new rank.
-    setRank(next === currentGame ? (currentRank ?? defaultRank(next)) : defaultRank(next));
+    setRank(
+      next === currentGame
+        ? (currentRank ?? defaultRank(next))
+        : defaultRank(next),
+    );
   }
 
   const alreadyPending = pendingGames.includes(game);
+  const twoShots = needsChallengeShot(game);
 
   if (state.ok) {
     return <FormNotice>{state.message}</FormNotice>;
@@ -53,8 +59,8 @@ export function VerifyForm({
 
       {alreadyPending ? (
         <FormNotice>
-          Your {game} screenshot is already waiting for review. You&apos;ll be able
-          to send another once it&apos;s been looked at.
+          Your {game} screenshot is already waiting for review. You&apos;ll be
+          able to send another once it&apos;s been looked at.
         </FormNotice>
       ) : (
         <>
@@ -63,13 +69,32 @@ export function VerifyForm({
 
           <div>
             <p className="mb-3 font-mono text-micro tracking-[0.28em] text-accent uppercase">
-              Step 2 — send the shot
+              {twoShots
+                ? "Step 2 — your rank screen"
+                : "Step 2 — send the shot"}
             </p>
             <ScreenshotPicker />
           </div>
 
+          {twoShots && (
+            <div>
+              <p className="mb-1.5 font-mono text-micro tracking-[0.28em] text-accent uppercase">
+                Step 3 — your crosshair screen
+              </p>
+              <p className="mb-3 text-caption text-muted">
+                The one showing the profile you just renamed. Two shots because
+                Valorant keeps your rank and your crosshair on different
+                screens.
+              </p>
+              <ScreenshotPicker
+                name="challenge_screenshot_url"
+                hashName={null}
+              />
+            </div>
+          )}
+
           <Field
-            label={`Step 3 — rank in the screenshot (${game})`}
+            label={`Step ${twoShots ? 4 : 3} — rank in the screenshot (${game})`}
             htmlFor="claimed_rank"
             hint="Approved submissions become the rank shown on your profile."
           >

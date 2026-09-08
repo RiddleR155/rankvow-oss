@@ -49,31 +49,31 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         verified: profile.is_verified,
       }}
     >
-    <div className="flex w-full">
-      <Backdrop />
+      <div className="flex w-full">
+        <Backdrop />
 
-      <SideNav
-        pendingRequests={count ?? 0}
-        isAdmin={profile.is_admin}
-        isVerified={profile.is_verified}
-      />
+        <SideNav
+          pendingRequests={count ?? 0}
+          isAdmin={profile.is_admin}
+          isVerified={profile.is_verified}
+        />
 
-      <main className="min-w-0 flex-1 px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-16">
-        <div className="mx-auto w-full max-w-7xl">
-          <VerifyNudge
-            isVerified={profile.is_verified}
-            verificationStatus={latestVerification?.status ?? null}
-          />
-          {children}
-        </div>
-      </main>
+        <main className="min-w-0 flex-1 px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-16">
+          <div className="mx-auto w-full max-w-7xl">
+            <VerifyNudge
+              isVerified={profile.is_verified}
+              verificationStatus={latestVerification?.status ?? null}
+            />
+            {children}
+          </div>
+        </main>
 
-      <BottomNav
-        pendingRequests={count ?? 0}
-        isAdmin={profile.is_admin}
-        isVerified={profile.is_verified}
-      />
-    </div>
+        <BottomNav
+          pendingRequests={count ?? 0}
+          isAdmin={profile.is_admin}
+          isVerified={profile.is_verified}
+        />
+      </div>
     </PresenceProvider>
   );
 }

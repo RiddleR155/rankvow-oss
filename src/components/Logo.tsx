@@ -4,7 +4,13 @@ import { clsx } from "@/lib/clsx";
  * The mark: a clipped plate with a chevron cut into it — the same corner
  * language as every record in the app, at brand scale.
  */
-export function PingMark({ size = 24, className }: { size?: number; className?: string }) {
+export function PingMark({
+  size = 24,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
   return (
     <svg
       width={size}

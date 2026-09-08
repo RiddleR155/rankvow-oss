@@ -10,7 +10,10 @@ import { Avatar } from "@/components/Avatar";
 import { QuickReplies } from "@/components/QuickReplies";
 import type { Handles } from "@/lib/handles";
 
-type Participants = Record<string, { username: string; avatarUrl: string | null }>;
+type Participants = Record<
+  string,
+  { username: string; avatarUrl: string | null }
+>;
 
 export function ChatThread({
   threadId,
@@ -109,7 +112,9 @@ export function ChatThread({
             <p className="font-mono text-micro tracking-[0.24em] text-faint uppercase">
               Empty thread
             </p>
-            <p className="mt-3 font-display text-lead font-bold text-paper">No messages yet</p>
+            <p className="mt-3 font-display text-lead font-bold text-paper">
+              No messages yet
+            </p>
             <p className="mx-auto mt-1.5 max-w-xs text-caption text-muted">
               Say hi, swap in-game names, and agree a time. Rankvow stops here —
               the game happens in Apex.
@@ -210,7 +215,9 @@ export function ChatThread({
           }}
           rows={1}
           maxLength={2000}
-          placeholder={canSend ? "Message…" : "Blocked — no messages can be sent"}
+          placeholder={
+            canSend ? "Message…" : "Blocked — no messages can be sent"
+          }
           aria-label="Message"
           className="max-h-32 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-body text-paper placeholder:text-faint focus:outline-none"
         />

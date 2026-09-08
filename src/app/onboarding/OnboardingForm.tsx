@@ -4,7 +4,12 @@ import { useActionState, useState } from "react";
 
 import { completeOnboarding } from "./actions";
 import { idleState } from "@/lib/action-state";
-import { DEFAULT_GAME, defaultRank, isSquadGame, ranksDescending } from "@/lib/ranks";
+import {
+  DEFAULT_GAME,
+  defaultRank,
+  isSquadGame,
+  ranksDescending,
+} from "@/lib/ranks";
 import {
   AVAILABILITY_WINDOWS,
   DEFAULT_CITY,
@@ -41,7 +46,11 @@ export function OnboardingForm() {
     <form action={formAction} className="space-y-6">
       <AvatarPicker username={username} />
 
-      <Field label="Username" htmlFor="username" hint="3–20 characters. Letters, numbers and underscores.">
+      <Field
+        label="Username"
+        htmlFor="username"
+        hint="3–20 characters. Letters, numbers and underscores."
+      >
         <Input
           id="username"
           name="username"
@@ -56,7 +65,10 @@ export function OnboardingForm() {
         />
       </Field>
 
-      <Field label="Your game" hint="One game per profile — you can switch later.">
+      <Field
+        label="Your game"
+        hint="One game per profile — you can switch later."
+      >
         <GameSelect name="main_game" value={game} onChange={pickGame} />
       </Field>
 
@@ -110,7 +122,11 @@ export function OnboardingForm() {
         </Field>
       </div>
 
-      <Field label="Usually online" htmlFor="availability_window" hint="Pick one or type your own.">
+      <Field
+        label="Usually online"
+        htmlFor="availability_window"
+        hint="Pick one or type your own."
+      >
         <Input
           id="availability_window"
           name="availability_window"

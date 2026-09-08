@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireProfile } from "@/lib/auth";
 import { isGame, isRank } from "@/lib/ranks";
+import { needsChallengeShot } from "@/lib/challenge";
 import { type ActionState, text } from "@/lib/action-state";
 
 export async function submitVerification(
@@ -28,6 +29,14 @@ export async function submitVerification(
     return { error: `Pick the ${game} rank shown in the screenshot.` };
   }
 
+  // Valorant keeps the rank and the challenge on different screens, so its
+  // submission is two shots. Without the second one there is nothing proving
+  // liveness, which is the only thing separating this from an honour system.
+  const challengeShot = text(formData, "challenge_screenshot_url");
+  if (needsChallengeShot(game) && !challengeShot) {
+    return { error: "Upload the crosshair screen showing your code as well." };
+  }
+
   // challenge_code is stamped on by a database trigger, not trusted from here.
   const { error } = await supabase.from("rank_verifications").insert({
     user_id: user.id,
@@ -35,6 +44,7 @@ export async function submitVerification(
     screenshot_url: screenshotPath,
     claimed_rank: claimedRank,
     screenshot_hash: text(formData, "screenshot_hash"),
+    challenge_screenshot_url: challengeShot || null,
   });
 
   if (error) {

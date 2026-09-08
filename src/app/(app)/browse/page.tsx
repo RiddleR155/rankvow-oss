@@ -5,6 +5,7 @@ import { credentialKey, getVerifiedRankMap } from "@/lib/credentials";
 import { getNextNight } from "@/lib/nights";
 import { SquadNightCard } from "@/components/SquadNightCard";
 import { OnlineNow } from "@/components/presence/OnlineNow";
+import { GameRequestPanel } from "@/components/GameRequestPanel";
 import { isGame, isSquadGame, rankIndex } from "@/lib/ranks";
 import type { ResponseStatus } from "@/lib/database.types";
 import { BlankRecord, ScreenHeader } from "@/components/ui/Record";
@@ -21,7 +22,9 @@ function one(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export default async function BrowsePage({ searchParams }: PageProps<"/browse">) {
+export default async function BrowsePage({
+  searchParams,
+}: PageProps<"/browse">) {
   const { supabase, user, profile } = await requireProfile();
   const filters = await searchParams;
 
@@ -107,9 +110,12 @@ export default async function BrowsePage({ searchParams }: PageProps<"/browse">)
       <div className="max-w-3xl">
         <OnlineNow game={game} />
 
-      {night && <SquadNightCard night={night} />}
+        {night && <SquadNightCard night={night} />}
 
-      <LfgFilters game={game} myRank={game === profile.main_game ? profile.rank : null} />
+        <LfgFilters
+          game={game}
+          myRank={game === profile.main_game ? profile.rank : null}
+        />
       </div>
 
       {error && (
@@ -146,12 +152,21 @@ export default async function BrowsePage({ searchParams }: PageProps<"/browse">)
                 isOwn={post.user_id === user.id}
                 myResponse={responses.get(post.id)}
                 deal={index * 80}
-                verifiedRank={verifiedRanks.get(credentialKey(post.user_id, post.game)) ?? null}
+                verifiedRank={
+                  verifiedRanks.get(credentialKey(post.user_id, post.game)) ??
+                  null
+                }
               />
             </li>
           ))}
         </ul>
       )}
+
+      {/* Sits under the board on purpose: you notice your game is missing
+          after you have looked for it, not before. */}
+      <div className="mt-10 max-w-3xl">
+        <GameRequestPanel />
+      </div>
     </div>
   );
 }

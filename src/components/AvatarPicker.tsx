@@ -33,7 +33,11 @@ export function AvatarPicker({
   async function onPick(file: File) {
     setError(null);
 
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type as (typeof ACCEPTED_IMAGE_TYPES)[number])) {
+    if (
+      !ACCEPTED_IMAGE_TYPES.includes(
+        file.type as (typeof ACCEPTED_IMAGE_TYPES)[number],
+      )
+    ) {
       setError("Use a PNG, JPG or WebP image.");
       return;
     }
@@ -100,7 +104,9 @@ export function AvatarPicker({
         {error ? (
           <p className="mt-1.5 text-caption text-danger">{error}</p>
         ) : (
-          <p className="mt-1.5 text-caption text-muted">PNG, JPG or WebP. Max 5 MB.</p>
+          <p className="mt-1.5 text-caption text-muted">
+            PNG, JPG or WebP. Max 5 MB.
+          </p>
         )}
       </div>
     </div>

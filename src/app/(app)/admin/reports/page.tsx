@@ -5,7 +5,13 @@ import { requireAdmin } from "@/lib/auth";
 import { REPORT_REASONS } from "@/lib/safety";
 import { timeAgo } from "@/lib/time";
 import type { ProfileRow, ReportRow } from "@/lib/database.types";
-import { BlankRecord, Record, ScreenHeader, Slab, Spec } from "@/components/ui/Record";
+import {
+  BlankRecord,
+  Record,
+  ScreenHeader,
+  Slab,
+  Spec,
+} from "@/components/ui/Record";
 import { Avatar } from "@/components/Avatar";
 import { Input } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
@@ -15,7 +21,10 @@ export const metadata: Metadata = { title: "Reports" };
 
 type Row = ReportRow & {
   reporter: Pick<ProfileRow, "id" | "username" | "avatar_url"> | null;
-  reported: Pick<ProfileRow, "id" | "username" | "avatar_url" | "is_verified"> | null;
+  reported: Pick<
+    ProfileRow,
+    "id" | "username" | "avatar_url" | "is_verified"
+  > | null;
 };
 
 const SELECT = `
@@ -108,7 +117,11 @@ export default async function ReportsPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
                   <form action={actionReport}>
                     <input type="hidden" name="report_id" value={row.id} />
-                    <SubmitButton variant="danger" size="sm" pendingLabel="Saving">
+                    <SubmitButton
+                      variant="danger"
+                      size="sm"
+                      pendingLabel="Saving"
+                    >
                       Actioned
                     </SubmitButton>
                   </form>
@@ -123,7 +136,11 @@ export default async function ReportsPage() {
                       placeholder="Note (optional)"
                       className="min-w-0 flex-1 py-1.5 text-caption"
                     />
-                    <SubmitButton variant="ghost" size="sm" pendingLabel="Saving">
+                    <SubmitButton
+                      variant="ghost"
+                      size="sm"
+                      pendingLabel="Saving"
+                    >
                       Dismiss
                     </SubmitButton>
                   </form>

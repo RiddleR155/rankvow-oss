@@ -2,11 +2,21 @@
 
 import { useActionState, useState } from "react";
 
-import { blockPlayer, reportPlayer, unblockPlayer } from "@/app/(app)/safety-actions";
+import {
+  blockPlayer,
+  reportPlayer,
+  unblockPlayer,
+} from "@/app/(app)/safety-actions";
 import { idleState } from "@/lib/action-state";
 import { REPORT_REASONS } from "@/lib/safety";
 import { Button } from "@/components/ui/Button";
-import { Field, FormError, FormNotice, Select, Textarea } from "@/components/ui/Field";
+import {
+  Field,
+  FormError,
+  FormNotice,
+  Select,
+  Textarea,
+} from "@/components/ui/Field";
 import { Record } from "@/components/ui/Record";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
@@ -33,7 +43,10 @@ export function SafetyMenu({
 
   const [reportState, reportAction] = useActionState(reportPlayer, idleState);
   const [blockState, blockAction] = useActionState(blockPlayer, idleState);
-  const [unblockState, unblockAction] = useActionState(unblockPlayer, idleState);
+  const [unblockState, unblockAction] = useActionState(
+    unblockPlayer,
+    idleState,
+  );
 
   const name = username ?? "this player";
 
@@ -86,14 +99,21 @@ export function SafetyMenu({
           ) : (
             <form action={reportAction} className="space-y-4">
               <input type="hidden" name="user_id" value={userId} />
-              {context && <input type="hidden" name="context" value={context} />}
+              {context && (
+                <input type="hidden" name="context" value={context} />
+              )}
 
               <p className="font-mono text-micro tracking-[0.24em] text-danger uppercase">
                 Report {name}
               </p>
 
               <Field label="Reason" htmlFor="reason">
-                <Select id="reason" name="reason" required defaultValue="harassment">
+                <Select
+                  id="reason"
+                  name="reason"
+                  required
+                  defaultValue="harassment"
+                >
                   {REPORT_REASONS.map((reason) => (
                     <option key={reason.value} value={reason.value}>
                       {reason.label}
@@ -152,7 +172,11 @@ export function SafetyMenu({
               <FormError>{blockState.error}</FormError>
 
               <div className="flex gap-3">
-                <SubmitButton variant="danger" size="sm" pendingLabel="Blocking">
+                <SubmitButton
+                  variant="danger"
+                  size="sm"
+                  pendingLabel="Blocking"
+                >
                   Block
                 </SubmitButton>
                 <Button

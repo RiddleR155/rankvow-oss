@@ -1,7 +1,16 @@
 import Link from "next/link";
 
-import type { LfgPostRow, ProfileRow, ResponseStatus } from "@/lib/database.types";
-import { formatRankRange, isSquadGame, rankIntensityClass, tierColor } from "@/lib/ranks";
+import type {
+  LfgPostRow,
+  ProfileRow,
+  ResponseStatus,
+} from "@/lib/database.types";
+import {
+  formatRankRange,
+  isSquadGame,
+  rankIntensityClass,
+  tierColor,
+} from "@/lib/ranks";
 import { clsx } from "@/lib/clsx";
 import { timeAgo } from "@/lib/time";
 import { Avatar } from "@/components/Avatar";
@@ -59,7 +68,9 @@ export function LfgCard({
   // Live profile rank only counts while they still play this game. Otherwise
   // fall back to what a human actually confirmed for this game — credibility
   // is not lost by switching games.
-  const posterRank = posterOnThisGame ? (poster?.rank ?? null) : (verifiedRank ?? null);
+  const posterRank = posterOnThisGame
+    ? (poster?.rank ?? null)
+    : (verifiedRank ?? null);
   const posterVerified = posterOnThisGame
     ? Boolean(poster?.is_verified)
     : Boolean(verifiedRank);
@@ -71,11 +82,21 @@ export function LfgCard({
     : tierColor(post.game, post.max_rank);
 
   return (
-    <Record as="article" hover deal={deal} spineColor={spine} className="p-4 pl-5">
+    <Record
+      as="article"
+      hover
+      deal={deal}
+      spineColor={spine}
+      className="p-4 pl-5"
+    >
       {/* Identity strip */}
       <div className="flex items-center gap-2.5">
         <WithOnlineDot userId={poster?.id}>
-          <Avatar url={poster?.avatar_url} username={poster?.username} size={34} />
+          <Avatar
+            url={poster?.avatar_url}
+            username={poster?.username}
+            size={34}
+          />
         </WithOnlineDot>
         <div className="min-w-0">
           <Link
@@ -103,7 +124,11 @@ export function LfgCard({
       {/* The headline figure */}
       <div className="mt-4">
         {showRank ? (
-          <RankReadout game={post.game} rank={posterRank} verified={posterVerified} />
+          <RankReadout
+            game={post.game}
+            rank={posterRank}
+            verified={posterVerified}
+          />
         ) : (
           <div>
             <span className="font-mono text-micro tracking-[0.28em] text-faint uppercase">
@@ -128,10 +153,16 @@ export function LfgCard({
             ? `${post.players_needed} player${post.players_needed > 1 ? "s" : ""}`
             : "1v1"}
         </Spec>
-        <Spec label="Range">{formatRankRange(post.min_rank, post.max_rank)}</Spec>
+        <Spec label="Range">
+          {formatRankRange(post.min_rank, post.max_rank)}
+        </Spec>
         <Spec label="When">{post.availability}</Spec>
         <Spec label="Voice">
-          {post.mic_required ? (squad ? "Required" : "Pre-match") : "Not needed"}
+          {post.mic_required
+            ? squad
+              ? "Required"
+              : "Pre-match"
+            : "Not needed"}
         </Spec>
         <Spec label="Lang">{post.language_pref}</Spec>
       </Slab>

@@ -4,7 +4,14 @@ import { useActionState, useState } from "react";
 
 import { createLfgPost, switchMainGame } from "./actions";
 import { idleState } from "@/lib/action-state";
-import { isSquadGame, rankIndex, ranksDescending, ranksFor } from "@/lib/ranks";
+import {
+  isSquadGame,
+  maxPlayersNeeded,
+  playersNeededLabel,
+  rankIndex,
+  ranksDescending,
+  ranksFor,
+} from "@/lib/ranks";
 import { AVAILABILITY_WINDOWS, POST_LANGUAGES } from "@/lib/constants";
 import { GameSelect } from "@/components/GameSelect";
 import {
@@ -122,6 +129,8 @@ export function CreateLfgForm({
     setMaxRank(range.max);
     // Mic matters mid-match in a squad game; in 1v1 it is optional.
     setMicRequired(isSquadGame(next));
+    // Party size differs per game — a Valorant four would fail Apex's check.
+    setPlayers((current) => Math.min(current, maxPlayersNeeded(next)));
   }
 
   const squad = isSquadGame(game);
@@ -261,8 +270,14 @@ export function CreateLfgForm({
               value={String(players)}
               onChange={(event) => setPlayers(Number(event.target.value))}
             >
-              <option value="1">1 — need a third</option>
-              <option value="2">2 — solo, need a full squad</option>
+              {Array.from(
+                { length: maxPlayersNeeded(game) },
+                (_, i) => i + 1,
+              ).map((count) => (
+                <option key={count} value={String(count)}>
+                  {playersNeededLabel(game, count)}
+                </option>
+              ))}
             </Select>
           </Field>
         )}

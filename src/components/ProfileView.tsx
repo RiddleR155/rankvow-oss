@@ -30,9 +30,16 @@ export function ProfileView({
   const squad = isSquadGame(profile.main_game);
 
   return (
-    <Record spineColor={tierColor(profile.main_game, profile.rank)} className="p-5 pl-6">
+    <Record
+      spineColor={tierColor(profile.main_game, profile.rank)}
+      className="p-5 pl-6"
+    >
       <div className="flex items-start gap-4">
-        <Avatar url={profile.avatar_url} username={profile.username} size={68} />
+        <Avatar
+          url={profile.avatar_url}
+          username={profile.username}
+          size={68}
+        />
 
         <div className="min-w-0 flex-1">
           <p className="font-mono text-micro tracking-[0.28em] text-faint uppercase">
@@ -42,7 +49,10 @@ export function ProfileView({
             {profile.username}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Tag icon={<GameGlyph game={profile.main_game} size={12} />} tone="accent">
+            <Tag
+              icon={<GameGlyph game={profile.main_game} size={12} />}
+              tone="accent"
+            >
               {profile.main_game}
             </Tag>
             <Tag>{profile.platform ?? "—"}</Tag>

@@ -36,7 +36,9 @@ type Disputed = {
 export default async function StandingPage() {
   const { supabase } = await requireAdmin();
 
-  const { data } = await supabase.rpc("disputed_credentials", { p_threshold: 2 });
+  const { data } = await supabase.rpc("disputed_credentials", {
+    p_threshold: 2,
+  });
   const rows = (data ?? []) as unknown as Disputed[];
 
   return (
@@ -68,7 +70,10 @@ export default async function StandingPage() {
                 className="p-4 pl-5"
                 spineColor="var(--color-danger)"
               >
-                <Tag icon={<GameGlyph game={row.game} size={12} />} tone="accent">
+                <Tag
+                  icon={<GameGlyph game={row.game} size={12} />}
+                  tone="accent"
+                >
                   {row.game}
                 </Tag>
 
@@ -98,7 +103,11 @@ export default async function StandingPage() {
                     placeholder="Reason (shown to them)"
                     className="min-w-0 flex-1 py-1.5 text-caption"
                   />
-                  <SubmitButton variant="danger" size="sm" pendingLabel="Withdrawing">
+                  <SubmitButton
+                    variant="danger"
+                    size="sm"
+                    pendingLabel="Withdrawing"
+                  >
                     Withdraw credential
                   </SubmitButton>
                 </form>

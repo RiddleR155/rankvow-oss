@@ -45,7 +45,8 @@ export async function confirmMatch(
     // RLS refuses unverified raters, which is deliberate.
     if (error.code === "42501") {
       return {
-        error: "Verify your own rank first — that's what makes an answer count.",
+        error:
+          "Verify your own rank first — that's what makes an answer count.",
       };
     }
     return { error: error.message };
@@ -53,5 +54,8 @@ export async function confirmMatch(
 
   revalidatePath(`/chat/${threadId}`);
 
-  return { ok: true, message: "Thanks — that only goes to review, never to them." };
+  return {
+    ok: true,
+    message: "Thanks — that only goes to review, never to them.",
+  };
 }

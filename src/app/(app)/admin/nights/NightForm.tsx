@@ -7,7 +7,13 @@ import { idleState } from "@/lib/action-state";
 import { DEFAULT_GAME } from "@/lib/ranks";
 import { DEFAULT_CITY } from "@/lib/constants";
 import { GameSelect } from "@/components/GameSelect";
-import { Field, FormError, FormNotice, Input, Textarea } from "@/components/ui/Field";
+import {
+  Field,
+  FormError,
+  FormNotice,
+  Input,
+  Textarea,
+} from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export function NightForm() {
@@ -20,7 +26,11 @@ export function NightForm() {
         <GameSelect name="game" value={game} onChange={setGame} />
       </Field>
 
-      <Field label="Name" htmlFor="title" hint="What people will see on Browse.">
+      <Field
+        label="Name"
+        htmlFor="title"
+        hint="What people will see on Browse."
+      >
         <Input
           id="title"
           name="title"
@@ -32,7 +42,12 @@ export function NightForm() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Starts" htmlFor="starts_at" hint="Lahore time.">
-          <Input id="starts_at" name="starts_at" type="datetime-local" required />
+          <Input
+            id="starts_at"
+            name="starts_at"
+            type="datetime-local"
+            required
+          />
         </Field>
 
         <Field label="Hours" htmlFor="hours">

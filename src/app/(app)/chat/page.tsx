@@ -8,7 +8,12 @@ import type { MessageRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
 import { WithOnlineDot } from "@/components/presence/OnlineDot";
 import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
-import { BlankRecord, Record, ScreenHeader, Spec } from "@/components/ui/Record";
+import {
+  BlankRecord,
+  Record,
+  ScreenHeader,
+  Spec,
+} from "@/components/ui/Record";
 import { ButtonLink } from "@/components/ui/Button";
 
 export const metadata: Metadata = { title: "Chat" };
@@ -16,7 +21,10 @@ export const metadata: Metadata = { title: "Chat" };
 type Participant = {
   thread_id: string;
   user_id: string;
-  profile: Pick<ProfileRow, "id" | "username" | "avatar_url" | "rank" | "is_verified"> | null;
+  profile: Pick<
+    ProfileRow,
+    "id" | "username" | "avatar_url" | "rank" | "is_verified"
+  > | null;
 };
 
 export default async function ChatListPage() {
@@ -90,12 +98,20 @@ export default async function ChatListPage() {
 
   return (
     <div>
-      <ScreenHeader kicker="Threads" title="Chat" subtitle="Squads and opponents you've matched with." />
+      <ScreenHeader
+        kicker="Threads"
+        title="Chat"
+        subtitle="Squads and opponents you've matched with."
+      />
 
       {/* Pick up where you left off, rather than hunting the list for it. */}
       {threads[0] && (
         <Link href={`/chat/${threads[0].threadId}`} className="mb-7 block">
-          <Record hover className="rise p-5 pl-6" spineColor="var(--color-accent)">
+          <Record
+            hover
+            className="rise p-5 pl-6"
+            spineColor="var(--color-accent)"
+          >
             <p className="font-mono text-micro tracking-[0.28em] text-accent uppercase">
               Pick up where you left off
             </p>
@@ -163,7 +179,9 @@ export default async function ChatListPage() {
                             className="inline-flex items-center gap-1"
                           >
                             {row.profile?.username ?? "unknown"}
-                            {row.profile?.is_verified && <VerifiedSeal size={13} />}
+                            {row.profile?.is_verified && (
+                              <VerifiedSeal size={13} />
+                            )}
                           </span>
                         ))}
                       </span>
