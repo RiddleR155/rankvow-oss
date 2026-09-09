@@ -41,3 +41,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.claude/launch.json
+
+# Ad frames are regenerated from scripts/ad/frames.html; only the source is kept.
+scripts/ad/out/
+scripts/ad/*.mp4
