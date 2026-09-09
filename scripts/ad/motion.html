@@ -75,6 +75,42 @@
       }
       #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
 
+      /* Effects layer — everything here is decoration that reacts to a cut or
+         to the beat. It sits above the scenes but below the vignette. */
+      #fx { position: absolute; inset: 0; pointer-events: none; }
+      .ring {
+        position: absolute; left: 50%; top: 50%;
+        width: 200px; height: 200px; margin: -100px 0 0 -100px;
+        border: 3px solid var(--accent-lite);
+        border-radius: 50%;
+        opacity: 0;
+      }
+      .spark {
+        position: absolute; left: 50%; top: 50%;
+        width: 10px; height: 10px; border-radius: 50%;
+        background: var(--seal);
+        box-shadow: 0 0 18px var(--seal);
+        opacity: 0;
+      }
+      .streak {
+        position: absolute; left: -20%;
+        width: 140%; height: 3px;
+        background: linear-gradient(90deg, transparent, var(--accent-lite), transparent);
+        opacity: 0;
+      }
+      #conic {
+        position: absolute; left: 50%; top: 50%;
+        width: 1600px; height: 1600px; margin: -800px 0 0 -800px;
+        background: conic-gradient(
+          from 0deg,
+          transparent, rgba(139,92,246,0.30), transparent 28%,
+          transparent 50%, rgba(53,232,255,0.18), transparent 78%, transparent
+        );
+        opacity: 0;
+      }
+      /* Per-letter type: each glyph is its own box so it can be staggered. */
+      .ltr { display: inline-block; will-change: transform; }
+
       .scene {
         position: absolute; inset: 0;
         display: flex; flex-direction: column; justify-content: center;
@@ -439,6 +475,17 @@
         <p id="foot" style="margin-top: 28px">Free · Lahore · Tekken 8 &amp; Valorant</p>
       </section>
 
+      <div id="fx">
+        <div id="conic"></div>
+        <div class="ring" id="ring0"></div>
+        <div class="ring" id="ring1"></div>
+        <div class="ring" id="ring2"></div>
+        <div class="streak" id="stk0"></div>
+        <div class="streak" id="stk1"></div>
+        <div class="streak" id="stk2"></div>
+        <div class="streak" id="stk3"></div>
+      </div>
+
       <div id="vig"></div>
       <div id="flash"></div>
     </div>
@@ -474,6 +521,63 @@
         return Math.sin(d * 92) * amp * Math.exp(-d * dec);
       };
 
+      /* --- Effects --------------------------------------------------------
+         Sparks are built once and driven by t, because creating elements per
+         frame would make the render both slow and non-deterministic. */
+      const SPARKS = 26;
+      const sparkDirs = [];
+      (function buildSparks() {
+        const fx = $("fx");
+        /* A fixed seed: the same burst every render. */
+        let sd = 1337;
+        const rnd = () => ((sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+        for (let i = 0; i < SPARKS; i += 1) {
+          const el = document.createElement("span");
+          el.className = "spark";
+          el.id = `sp${i}`;
+          fx.appendChild(el);
+          const a = (i / SPARKS) * Math.PI * 2 + rnd() * 0.35;
+          sparkDirs.push({ a, d: 300 + rnd() * 620, s: 0.6 + rnd() * 0.7 });
+        }
+      })();
+
+      /* Big headlines animate per glyph. Splitting here rather than in the
+         markup keeps the copy readable and editable as plain text. */
+      const LETTERED = ["s1h", "s4h", "s14a", "s14b", "s14c"];
+      for (const id of LETTERED) {
+        const el = $(id);
+        const walk = (node) => {
+          for (const child of [...node.childNodes]) {
+            if (child.nodeType === 3) {
+              const frag = document.createDocumentFragment();
+              for (const ch of child.textContent) {
+                const sp = document.createElement("span");
+                sp.className = "ltr";
+                sp.textContent = ch === " " ? " " : ch;
+                frag.appendChild(sp);
+              }
+              node.replaceChild(frag, child);
+            } else if (child.nodeType === 1 && child.tagName !== "BR") {
+              walk(child);
+            }
+          }
+        };
+        walk(el);
+        el.dataset.letters = el.querySelectorAll(".ltr").length;
+      }
+
+      /* Each glyph arrives on its own beat of a very short stagger. */
+      function letters(el, t, at, step = 0.028, dur = 0.42) {
+        const all = el.querySelectorAll(".ltr");
+        all.forEach((g, i) => {
+          const k = p(t, at + i * step, at + i * step + dur);
+          const e = outExpo(k);
+          g.style.opacity = k <= 0 ? 0 : Math.min(1, k * 2.4);
+          g.style.transform =
+            `translate3d(0,${(1 - e) * 90}px,0) rotate(${(1 - e) * -8}deg)`;
+        });
+      }
+
       /* Slide, fade and a touch of motion blur — the workhorse for every line. */
       function enter(el, t, at, dur, dy = 80, blur = 14) {
         const k = p(t, at, at + dur);
@@ -489,7 +593,7 @@
         }
 
         const sh = CUTS.slice(1).reduce((a, c) => a + shakeAt(t, c), 0) + shakeAt(t, 27.6, 34, 11);
-        $("stage").style.transform = `translate3d(${sh * 0.5}px,${sh}px,0)`;
+        window.__sh = sh;
 
         const fl = CUTS.slice(1).reduce(
           (a, c) => a + Math.max(0, 1 - Math.abs(t - c) / 0.08), 0,
@@ -498,13 +602,72 @@
         $("flash").style.background = gold > fl ? "#ffc53d" : "#c4b5fd";
         $("flash").style.opacity = Math.min(0.88, Math.max(fl, gold) * 0.72);
 
+        /* Beat pulse — the whole frame breathes at 124 BPM once the drums
+           land, which is most of why picture and music feel welded together. */
+        const BEAT = 60 / 124;
+        const sinceBeat = t % BEAT;
+        const pulse = t >= 13.5 ? 1 + 0.011 * Math.exp(-sinceBeat / 0.085) : 1;
+
+        /* Shockwaves: three rings staggered out of each cut. */
+        const lastCut = CUTS.reduce((a, c) => (c <= t ? c : a), 0);
+        for (let i = 0; i < 3; i += 1) {
+          const k = p(t, lastCut + i * 0.09, lastCut + i * 0.09 + 1.1);
+          const el = $(`ring${i}`);
+          if (k <= 0 || k >= 1 || lastCut === 0) {
+            el.style.opacity = 0;
+          } else {
+            const e = outExpo(k);
+            el.style.opacity = (1 - k) * 0.5;
+            el.style.transform = `scale(${0.3 + e * 9})`;
+            el.style.borderWidth = `${3 * (1 - k) + 0.5}px`;
+          }
+        }
+
+        /* Speed streaks tearing across on every cut. */
+        for (let i = 0; i < 4; i += 1) {
+          const k = p(t, lastCut + i * 0.045, lastCut + i * 0.045 + 0.42);
+          const el = $(`stk${i}`);
+          if (k <= 0 || k >= 1 || lastCut === 0) {
+            el.style.opacity = 0;
+          } else {
+            el.style.opacity = Math.sin(k * Math.PI) * 0.85;
+            el.style.top = `${[420, 880, 1240, 1640][i]}px`;
+            el.style.transform =
+              `translate3d(${(outExpo(k) - 0.5) * 900 * (i % 2 ? -1 : 1)}px,0,0) scaleY(${1 + (1 - k) * 5})`;
+          }
+        }
+
+        /* Gold sparks off the seal. */
+        const burst = p(t, 27.5, 28.9);
+        for (let i = 0; i < SPARKS; i += 1) {
+          const el = $(`sp${i}`);
+          if (burst <= 0 || burst >= 1) {
+            el.style.opacity = 0;
+            continue;
+          }
+          const d = sparkDirs[i];
+          const e = outExpo(Math.min(1, burst * d.s * 1.6));
+          el.style.opacity = (1 - burst) * 0.95;
+          el.style.transform =
+            `translate3d(${Math.cos(d.a) * d.d * e}px,${Math.sin(d.a) * d.d * e - 120}px,0) scale(${1.4 - burst})`;
+        }
+
+        /* A slow conic sweep behind the brand and the closing card. */
+        const conicOn =
+          Math.max(p(t, 16.5, 17.2) * (1 - p(t, 19.4, 20.0)),
+                   p(t, 54.0, 54.8));
+        $("conic").style.opacity = conicOn * 0.85;
+        $("conic").style.transform = `rotate(${t * 46}deg)`;
+
+        $("stage").style.transform =
+          `translate3d(${sh * 0.5}px,${sh}px,0) scale(${pulse})`;
         $("grid").style.transform = `translate3d(${-((t * 14) % 90)}px,${-((t * 22) % 90)}px,0)`;
         $("scan").style.top = `${((t * 620) % 2400) - 300}px`;
         $("glow").style.opacity = 0.72 + 0.28 * Math.sin(t * 1.7);
 
         /* 1 — hook */
         enter($("s1k"), t, 0.15, 0.6, 34, 8);
-        enter($("s1h"), t, 0.4, 0.9, 120, 24);
+        letters($("s1h"), t, 0.45, 0.026);
 
         /* 2 — the grind, one line at a time so it accumulates */
         enter($("s2a"), t, 4.6, 0.5, 110, 22);
@@ -521,7 +684,7 @@
         $("s3i").style.transform = `scaleX(${outExpo(p(t, 10.5, 10.95))})`;
 
         /* 4 — the turn */
-        enter($("s4h"), t, 13.6, 0.7, 100, 22);
+        letters($("s4h"), t, 13.62, 0.032);
 
         /* 5 — brand */
         enter($("s5l"), t, 16.6, 0.6, 70, 16);
@@ -594,9 +757,9 @@
         enter($("s13sub"), t, 49.0, 0.5, 36, 10);
 
         /* 14 — the promise, stacked */
-        enter($("s14a"), t, 50.6, 0.5, 100, 20);
-        enter($("s14b"), t, 51.2, 0.5, 100, 20);
-        enter($("s14c"), t, 51.8, 0.5, 100, 20);
+        letters($("s14a"), t, 50.62, 0.02);
+        letters($("s14b"), t, 51.22, 0.02);
+        letters($("s14c"), t, 51.82, 0.02);
 
         /* 15 — the ask, on a slow push so the last frame is never static */
         enter($("s15l"), t, 54.1, 0.6, 70, 16);
