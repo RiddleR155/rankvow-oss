@@ -9,7 +9,7 @@
     "lint": "eslint",
     "icons": "node scripts/generate-icons.mjs",
     "video": "npm exec --yes --package=ffmpeg-static -- node scripts/generate-hero-video.mjs",
-    "ad": "npm exec --yes --package=ffmpeg-static -- node scripts/generate-ad-video.mjs"
+    "ad": "node scripts/render-ad.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
