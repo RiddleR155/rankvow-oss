@@ -22,7 +22,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
       <LoginForm next={typeof next === "string" ? next : undefined} />
 
-      <p className="mt-7 text-caption text-muted">
+      <p className="mt-5 text-caption text-muted">
+        <Link href="/forgot-password" className="text-accent-lite hover:underline">
+          Forgot your password?
+        </Link>
+      </p>
+
+      <p className="mt-2 text-caption text-muted">
         No account yet?{" "}
         <Link href="/signup" className="text-accent-lite hover:underline">
           Create one

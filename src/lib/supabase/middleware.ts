@@ -4,7 +4,15 @@ import { createServerClient } from "@supabase/ssr";
 /** Routes reachable without a session. */
 // /p/* is the shareable credential card: it must open with no session, and
 // for the crawler that renders a link preview in Discord or WhatsApp.
-const PUBLIC_PATHS = ["/", "/login", "/signup", "/auth", "/offline", "/p"];
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/auth",
+  "/offline",
+  "/p",
+];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some(
