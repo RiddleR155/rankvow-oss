@@ -15,13 +15,13 @@
        *
        * Nothing here uses CSS animation or requestAnimationFrame. Every visual
        * property is a pure function of `t`, applied by seek(t). That is what
-       * makes it capturable: the renderer can hold the clock still, take a
-       * frame, advance a thirtieth of a second, and take another — so the file
-       * is exact rather than a recording of whatever the machine managed.
+       * makes it capturable: the renderer holds the clock still, takes a frame,
+       * advances exactly 1/30s, and takes another — so the file is exact rather
+       * than a recording of whatever the machine managed that second.
        *
-       * The look is borrowed from the product itself — ink, violet, the gold
-       * seal, the clipped record corner — so the ad and the page someone lands
-       * on read as the same thing.
+       * The palette, the clipped record corner and the gold seal are lifted
+       * from the product, so the ad and the page someone lands on read as the
+       * same thing.
        */
       :root {
         --ink: #08080c;
@@ -35,222 +35,192 @@
         --seal: #ffc53d;
         --seal-deep: #8a6410;
         --danger: #ff4d4d;
+        --positive: #4fbf7b;
       }
 
       * { margin: 0; padding: 0; box-sizing: border-box; }
 
-      html, body {
-        width: 1080px;
-        height: 1920px;
-        overflow: hidden;
-        background: #000;
-      }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
 
       #stage {
         position: relative;
-        width: 1080px;
-        height: 1920px;
+        width: 1080px; height: 1920px;
         background: var(--ink);
         color: var(--paper);
         font-family: Inter, system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
         overflow: hidden;
-        will-change: transform;
       }
 
-      /* Background plates -------------------------------------------------- */
+      /* Background ---------------------------------------------------------- */
       #grid {
-        position: absolute;
-        inset: -200px;
+        position: absolute; inset: -200px;
         background-image:
           linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
           linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
         background-size: 90px 90px;
       }
       #glow {
-        position: absolute;
-        inset: 0;
+        position: absolute; inset: 0;
         background: radial-gradient(66% 46% at 50% 46%, rgba(139,92,246,0.46), transparent 72%);
       }
       #vig {
-        position: absolute;
-        inset: 0;
+        position: absolute; inset: 0;
         background: radial-gradient(86% 72% at 50% 50%, transparent 56%, rgba(0,0,0,0.5));
       }
       #scan {
-        position: absolute;
-        left: -10%;
-        width: 120%;
-        height: 260px;
+        position: absolute; left: -10%; width: 120%; height: 260px;
         background: linear-gradient(180deg, transparent, rgba(196,181,253,0.16), transparent);
         mix-blend-mode: screen;
       }
-      #flash {
-        position: absolute;
-        inset: 0;
-        background: #fff;
-        opacity: 0;
-        pointer-events: none;
-      }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
 
       .scene {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: 0 96px;
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column; justify-content: center;
+        padding: 0 92px;
         opacity: 0;
       }
 
-      /* Type --------------------------------------------------------------- */
+      /* Type ---------------------------------------------------------------- */
       .kick {
         font-family: "JetBrains Mono", monospace;
-        font-size: 30px;
-        letter-spacing: 0.34em;
-        text-transform: uppercase;
-        color: var(--accent-lite);
+        font-size: 30px; letter-spacing: 0.34em;
+        text-transform: uppercase; color: var(--accent-lite);
       }
       .huge {
         font-family: "Space Grotesk", Inter, sans-serif;
-        font-weight: 700;
-        font-size: 168px;
-        line-height: 0.9;
-        letter-spacing: -0.045em;
+        font-weight: 700; font-size: 152px; line-height: 0.9; letter-spacing: -0.045em;
       }
       .big {
         font-family: "Space Grotesk", Inter, sans-serif;
-        font-weight: 700;
-        font-size: 124px;
-        line-height: 0.94;
-        letter-spacing: -0.035em;
+        font-weight: 700; font-size: 116px; line-height: 0.94; letter-spacing: -0.035em;
       }
-      .sub {
-        font-size: 44px;
-        line-height: 1.32;
-        color: var(--muted);
-        max-width: 850px;
+      .mid {
+        font-family: "Space Grotesk", Inter, sans-serif;
+        font-weight: 700; font-size: 84px; line-height: 1.02; letter-spacing: -0.02em;
       }
+      .sub { font-size: 44px; line-height: 1.32; color: var(--muted); max-width: 860px; }
       .dim { color: var(--faint); }
       .lit { color: var(--accent-lite); }
+      .gold { color: var(--seal); }
 
-      /* A word that can be struck through. */
       .strike { position: relative; display: inline-block; }
       .strike i {
-        position: absolute;
-        left: -2%;
-        top: 52%;
-        height: 12px;
-        width: 104%;
-        background: var(--danger);
-        box-shadow: 0 0 30px var(--danger);
-        transform-origin: left center;
-        transform: scaleX(0);
+        position: absolute; left: -2%; top: 52%; height: 12px; width: 104%;
+        background: var(--danger); box-shadow: 0 0 30px var(--danger);
+        transform-origin: left center; transform: scaleX(0);
       }
 
-      /* Chromatic split, used only on impacts. */
       .ca { position: relative; display: inline-block; }
       .ca > span { display: block; }
-      .ca > .r, .ca > .c {
-        position: absolute;
-        inset: 0;
-        mix-blend-mode: screen;
-      }
+      .ca > .r, .ca > .c { position: absolute; inset: 0; mix-blend-mode: screen; }
       .ca > .r { color: #ff3b5c; }
       .ca > .c { color: #35e8ff; }
 
-      /* Record --------------------------------------------------------------*/
-      #card {
+      /* Record -------------------------------------------------------------- */
+      .card {
         position: relative;
         background: var(--ink-800);
         border: 1px solid var(--line);
         clip-path: polygon(0 0, calc(100% - 36px) 0, 100% 36px, 100% 100%, 0 100%);
-        padding: 56px 60px 56px 68px;
+        padding: 46px 52px 46px 60px;
       }
-      #spine {
-        position: absolute;
-        left: 0; top: 0;
-        width: 6px; height: 100%;
-        background: #ff5fb0;
-        box-shadow: 0 0 30px -2px #ff5fb0;
+      .spine {
+        position: absolute; left: 0; top: 0; width: 6px; height: 100%;
+        background: var(--sp, var(--accent));
+        box-shadow: 0 0 30px -2px var(--sp, var(--accent));
         transform-origin: top center;
-        transform: scaleY(0);
       }
-      .cardlabel {
+      .clabel {
         font-family: "JetBrains Mono", monospace;
-        font-size: 27px;
-        letter-spacing: 0.3em;
-        text-transform: uppercase;
-        color: var(--faint);
+        font-size: 27px; letter-spacing: 0.3em;
+        text-transform: uppercase; color: var(--faint);
       }
-      #rankline { display: flex; align-items: center; gap: 30px; margin-top: 22px; }
+      #rankline { display: flex; align-items: center; gap: 30px; margin-top: 20px; }
       #rank {
         font-family: "Space Grotesk", Inter, sans-serif;
-        font-size: 112px;
-        font-weight: 700;
-        line-height: 1;
+        font-size: 108px; font-weight: 700; line-height: 1;
         background: linear-gradient(96deg, #ff5fb0, #c4b5fd 55%, #8de9ff);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+        -webkit-background-clip: text; background-clip: text; color: transparent;
       }
-      #seal { width: 92px; height: 92px; flex: none; }
+      #seal { width: 90px; height: 90px; flex: none; }
       .spec {
-        display: flex;
-        align-items: baseline;
-        gap: 20px;
+        display: flex; align-items: baseline; gap: 20px;
         font-family: "JetBrains Mono", monospace;
-        font-size: 31px;
-        color: var(--muted);
-        padding: 15px 0;
+        font-size: 30px; color: var(--muted); padding: 13px 0;
       }
       .spec .k {
-        color: var(--faint);
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        font-size: 26px;
+        color: var(--faint); letter-spacing: 0.18em;
+        text-transform: uppercase; font-size: 25px;
       }
       .spec .d { flex: 1; border-bottom: 2px dotted var(--line); transform: translateY(-9px); }
 
-      /* Code --------------------------------------------------------------- */
+      /* Code ---------------------------------------------------------------- */
       #codebox {
         align-self: flex-start;
         border: 2px solid var(--seal-deep);
         background: rgba(255,197,61,0.10);
-        padding: 30px 52px;
+        padding: 28px 48px;
         font-family: "JetBrains Mono", monospace;
-        font-size: 86px;
-        font-weight: 700;
-        letter-spacing: 0.2em;
-        color: var(--seal);
+        font-size: 82px; font-weight: 700; letter-spacing: 0.2em; color: var(--seal);
       }
-      #caret {
-        display: inline-block;
-        width: 44px;
-        background: var(--seal);
-        color: var(--seal);
+      #caret { display: inline-block; width: 42px; background: var(--seal); color: var(--seal); }
+
+      /* Feature furniture ---------------------------------------------------- */
+      .dots { display: flex; gap: 18px; align-items: center; }
+      .av {
+        width: 92px; height: 92px; border-radius: 50%;
+        background: linear-gradient(140deg, #2a2a3a, #16161f);
+        border: 3px solid var(--line);
+        position: relative;
+      }
+      .av.on { border-color: var(--positive); box-shadow: 0 0 26px -4px var(--positive); }
+      .av.on::after {
+        content: ""; position: absolute; right: -3px; bottom: -3px;
+        width: 24px; height: 24px; border-radius: 50%;
+        background: var(--positive); box-shadow: 0 0 14px var(--positive);
+        border: 4px solid var(--ink);
+      }
+      .count {
+        font-family: "Space Grotesk", Inter, sans-serif;
+        font-size: 120px; font-weight: 700; line-height: 1;
+      }
+      .two { display: flex; gap: 26px; }
+      .two .card { flex: 1; }
+      .pill {
+        align-self: flex-start;
+        display: inline-flex; align-items: center; gap: 16px;
+        border: 2px solid var(--seal-deep); background: rgba(255,197,61,0.1);
+        padding: 14px 30px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 30px; font-weight: 700; letter-spacing: 0.2em;
+        text-transform: uppercase; color: var(--seal);
+      }
+      .redact {
+        display: inline-block; background: var(--line); color: transparent;
+        border-radius: 4px; padding: 0 10px;
       }
 
-      /* Lockup ------------------------------------------------------------- */
-      #lock { align-items: flex-start; gap: 40px; }
-      #mark {
-        width: 108px; height: 108px;
-        border: 4px solid var(--accent);
+      /* Lockup --------------------------------------------------------------- */
+      .lock { display: flex; flex-direction: row; align-items: center; gap: 38px; }
+      .mark {
+        width: 108px; height: 108px; border: 4px solid var(--accent);
         display: grid; place-items: center;
         clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       }
-      #mark svg { width: 60px; height: 60px; }
-      #word {
+      .mark svg { width: 60px; height: 60px; }
+      .word {
         font-family: "Space Grotesk", Inter, sans-serif;
         font-size: 92px; font-weight: 700; letter-spacing: 0.1em;
       }
       #url {
         font-family: "JetBrains Mono", monospace;
-        font-size: 46px; letter-spacing: 0.05em; color: var(--accent-lite);
+        font-size: 48px; letter-spacing: 0.05em; color: var(--accent-lite);
       }
       #foot {
         font-family: "JetBrains Mono", monospace;
-        font-size: 28px; letter-spacing: 0.22em;
+        font-size: 29px; letter-spacing: 0.22em;
         text-transform: uppercase; color: var(--muted);
       }
     </style>
@@ -262,50 +232,74 @@
       <div id="glow"></div>
       <div id="scan"></div>
 
-      <!-- 1 — the claim everybody makes, then cancelled -->
+      <!-- 1 — the hook -->
       <section class="scene" id="s1">
-        <p class="kick" id="s1k">Lahore · Tekken 8 &amp; Valorant</p>
-        <h1 class="huge" style="margin-top: 34px">
-          <span class="dim">“Main</span><br />
-          <span class="ca" id="s1w"
-            ><span class="r">Diamond</span><span class="c">Diamond</span
-            ><span class="strike" id="s1s">Diamond<i id="s1i"></i></span
-          ></span>
-          <span class="dim">hoon.”</span>
+        <p class="kick" id="s1k">Lahore</p>
+        <h1 class="huge" id="s1h" style="margin-top: 34px">
+          No friends<br /><span class="dim">to play</span><br />ranked with?
         </h1>
-        <p class="sub" id="s1sub" style="margin-top: 44px">
-          Har banda yehi kehta hai.
-        </p>
       </section>
 
-      <!-- 2 — why the number stopped meaning anything -->
+      <!-- 2 — the nightly reality -->
       <section class="scene" id="s2">
-        <h1 class="huge" id="s2a">BOOSTING</h1>
-        <h1 class="huge lit" id="s2b" style="margin-top: 8px">NORMAL HAI.</h1>
-        <p class="sub" id="s2sub" style="margin-top: 46px">
-          Rank ab koi signal nahi. Aap poori raat kisi aise bande ke saath
-          khelte ho jo apni rank tak nahi khel sakta.
-        </p>
+        <h1 class="big" id="s2a">Solo queue.</h1>
+        <h1 class="big dim" id="s2b" style="margin-top: 10px">Random teammates.</h1>
+        <h1 class="big dim" id="s2c" style="margin-top: 10px">Every single night.</h1>
       </section>
 
-      <!-- 3 — the mechanism, typed out -->
+      <!-- 3 — and the rank you matched against was a lie -->
       <section class="scene" id="s3">
-        <p class="kick" id="s3k">Rankvow</p>
+        <p class="kick" id="s3k">Or worse</p>
         <h1 class="big" id="s3h" style="margin-top: 30px">
-          Ek code.<br /><span class="lit">Sirf aap.</span>
+          Someone who<br /><span class="ca" id="s3w"
+            ><span class="r">bought</span><span class="c">bought</span
+            ><span class="strike" id="s3s">bought<i id="s3i"></i></span></span
+          > their rank.
         </h1>
-        <div id="codebox" style="margin-top: 56px"><span id="codetext"></span><span id="caret">&nbsp;</span></div>
-        <p class="sub" id="s3sub" style="margin-top: 44px">
-          Woh in-game lagao, screenshot bhejo. Purani, dost ki, ya Google se —
-          koi kaam nahi karti.
+        <p class="sub" id="s3sub" style="margin-top: 40px">
+          Boosting is normal now. So the number next to a name means nothing.
         </p>
       </section>
 
-      <!-- 4 — the object it produces -->
+      <!-- 4 — the turn -->
       <section class="scene" id="s4">
-        <div id="card">
-          <span id="spine"></span>
-          <p class="cardlabel" id="c0">Tekken 8</p>
+        <h1 class="huge" id="s4h">Don't worry.</h1>
+      </section>
+
+      <!-- 5 — brand -->
+      <section class="scene" id="s5">
+        <div class="lock" id="s5l">
+          <span class="mark">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 5h16v6l-8 8-8-8V5z" stroke="#8b5cf6" stroke-width="2.4" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="word">RANKVOW</span>
+        </div>
+        <h1 class="big" id="s5h" style="margin-top: 44px">
+          Verified rank.<br /><span class="lit">Real matches.</span>
+        </h1>
+      </section>
+
+      <!-- 6 — the challenge -->
+      <section class="scene" id="s6">
+        <p class="kick" id="s6k">How it works</p>
+        <h1 class="mid" id="s6h" style="margin-top: 28px">
+          We give you a code.<br /><span class="lit">Only you can use it.</span>
+        </h1>
+        <div id="codebox" style="margin-top: 48px"><span id="codetext"></span><span id="caret">&nbsp;</span></div>
+        <p class="sub" id="s6sub" style="margin-top: 40px">
+          Put it in-game, send the screenshot. An old one, a friend's, or one
+          off Google — none of them carry it.
+        </p>
+      </section>
+
+      <!-- 7 — a person checks it, and the record appears -->
+      <section class="scene" id="s7">
+        <p class="kick" id="s7k">Checked by a human</p>
+        <div class="card" id="card" style="margin-top: 30px; --sp: #ff5fb0">
+          <span class="spine" id="spine"></span>
+          <p class="clabel" id="c0">Tekken 8</p>
           <div id="rankline">
             <span id="rank">Tekken God</span>
             <svg id="seal" viewBox="0 0 48 48" fill="none">
@@ -315,32 +309,134 @@
                 stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
-          <div style="margin-top: 34px">
+          <div style="margin-top: 30px">
             <div class="spec" id="c1"><span class="k">Checked by</span><span class="d"></span>A person</div>
             <div class="spec" id="c2"><span class="k">Evidence</span><span class="d"></span>Rank + challenge</div>
             <div class="spec" id="c3"><span class="k">Revoked</span><span class="d"></span>On dispute</div>
           </div>
         </div>
-        <p class="sub" id="s4sub" style="margin-top: 48px">
-          Har rank ek <span style="color: var(--paper)">insaan</span> check karta hai.
+        <p class="sub" id="s7sub" style="margin-top: 40px">
+          Not an API. Not an honour system. A person, every time.
         </p>
       </section>
 
-      <!-- 5 — the ask -->
-      <section class="scene" id="s5">
-        <div id="lock" style="display: flex; flex-direction: row; align-items: center">
-          <span id="mark">
+      <!-- 8 — presence -->
+      <section class="scene" id="s8">
+        <p class="kick" id="s8k">Feature</p>
+        <h1 class="mid" id="s8h" style="margin-top: 26px">See who's online<br />right now.</h1>
+        <div class="dots" id="s8d" style="margin-top: 46px">
+          <span class="count lit" id="s8n">0</span>
+          <span class="av on"></span><span class="av on"></span>
+          <span class="av on"></span><span class="av on"></span><span class="av"></span>
+        </div>
+        <p class="sub" id="s8sub" style="margin-top: 40px">
+          Not "last seen". Actually at their desk, right now.
+        </p>
+      </section>
+
+      <!-- 9 — the two games -->
+      <section class="scene" id="s9">
+        <p class="kick" id="s9k">Two games, on purpose</p>
+        <div class="two" id="s9c" style="margin-top: 34px">
+          <div class="card" style="--sp: #ff5fb0">
+            <span class="spine" style="transform: scaleY(1)"></span>
+            <p class="clabel">Tekken 8</p>
+            <p class="mid" style="margin-top: 14px; font-size: 62px">1v1</p>
+            <p class="clabel" style="margin-top: 12px">Find an opponent</p>
+          </div>
+          <div class="card" style="--sp: #35e8ff">
+            <span class="spine" style="transform: scaleY(1)"></span>
+            <p class="clabel">Valorant</p>
+            <p class="mid" style="margin-top: 14px; font-size: 62px">5 stack</p>
+            <p class="clabel" style="margin-top: 12px">Fill your team</p>
+          </div>
+        </div>
+        <p class="sub" id="s9sub" style="margin-top: 40px">
+          A narrow board is a board that answers you.
+        </p>
+      </section>
+
+      <!-- 10 — squad nights -->
+      <section class="scene" id="s10">
+        <p class="kick" id="s10k">Feature</p>
+        <h1 class="mid" id="s10h" style="margin-top: 26px">Squad Nights.</h1>
+        <div class="card" id="s10c" style="margin-top: 38px; --sp: #8b5cf6">
+          <span class="spine" style="transform: scaleY(1)"></span>
+          <p class="clabel">Thursday · 9:00 PM · Lahore</p>
+          <div style="display: flex; align-items: center; gap: 26px; margin-top: 18px">
+            <span class="count" id="s10n">0</span>
+            <span class="clabel">going</span>
+            <span class="av on" style="width: 64px; height: 64px"></span>
+            <span class="av on" style="width: 64px; height: 64px"></span>
+            <span class="av on" style="width: 64px; height: 64px"></span>
+          </div>
+        </div>
+        <p class="sub" id="s10sub" style="margin-top: 38px">
+          A fixed night with an RSVP list. Everyone turns up at once.
+        </p>
+      </section>
+
+      <!-- 11 — post-match confirmation -->
+      <section class="scene" id="s11">
+        <p class="kick" id="s11k">Feature</p>
+        <h1 class="mid" id="s11h" style="margin-top: 26px">
+          After the match,<br />both sides confirm.
+        </h1>
+        <div class="pill" id="s11p" style="margin-top: 44px">Rank held up ✓</div>
+        <p class="sub" id="s11sub" style="margin-top: 38px">
+          Two people saying it didn't puts that record back in front of a human.
+          The seal can be taken away.
+        </p>
+      </section>
+
+      <!-- 12 — privacy and safety -->
+      <section class="scene" id="s12">
+        <p class="kick" id="s12k">Feature</p>
+        <h1 class="mid" id="s12h" style="margin-top: 26px">
+          Your Discord stays<br />private until you match.
+        </h1>
+        <p class="sub" id="s12sub" style="margin-top: 40px">
+          Handles are revealed only to someone already in a thread with you.
+          Blocking and reporting are built in, and blocking cuts both ways.
+        </p>
+      </section>
+
+      <!-- 13 — the shareable card -->
+      <section class="scene" id="s13">
+        <p class="kick" id="s13k">Feature</p>
+        <h1 class="mid" id="s13h" style="margin-top: 26px">Share your card.</h1>
+        <div class="card" id="s13c" style="margin-top: 38px; --sp: #ffc53d">
+          <span class="spine" style="transform: scaleY(1)"></span>
+          <p class="clabel">rankvow.vercel.app/p/you</p>
+          <p class="mid" style="margin-top: 16px; font-size: 66px">
+            Verified <span class="gold">✓</span>
+          </p>
+        </div>
+        <p class="sub" id="s13sub" style="margin-top: 38px">
+          A public page with your verified ranks. Paste it wherever people argue
+          about rank.
+        </p>
+      </section>
+
+      <!-- 14 — the actual promise -->
+      <section class="scene" id="s14">
+        <h1 class="big" id="s14a">Find a squad.</h1>
+        <h1 class="big lit" id="s14b" style="margin-top: 12px">Make new friends.</h1>
+        <h1 class="big" id="s14c" style="margin-top: 12px">Play tonight.</h1>
+      </section>
+
+      <!-- 15 — the ask -->
+      <section class="scene" id="s15">
+        <div class="lock" id="s15l">
+          <span class="mark">
             <svg viewBox="0 0 24 24" fill="none">
               <path d="M4 5h16v6l-8 8-8-8V5z" stroke="#8b5cf6" stroke-width="2.4" stroke-linejoin="round" />
             </svg>
           </span>
-          <span id="word">RANKVOW</span>
+          <span class="word">RANKVOW</span>
         </div>
-        <h1 class="big" id="s5h" style="margin-top: 46px">
-          Verified rank.<br /><span class="lit">Real matches.</span>
-        </h1>
-        <p id="url" style="margin-top: 40px">rankvow.vercel.app</p>
-        <p id="foot" style="margin-top: 26px">Lahore · Free · Abhi join karo</p>
+        <p id="url" style="margin-top: 46px">rankvow.vercel.app</p>
+        <p id="foot" style="margin-top: 28px">Free · Lahore · Tekken 8 &amp; Valorant</p>
       </section>
 
       <div id="vig"></div>
@@ -348,39 +444,38 @@
     </div>
 
     <script>
-      /* ------------------------------------------------------------------ */
-      /* Timing                                                              */
-      /* ------------------------------------------------------------------ */
-      const SCENES = [
-        { el: "s1", in: 0.0, out: 3.6 },
-        { el: "s2", in: 3.6, out: 7.0 },
-        { el: "s3", in: 7.0, out: 11.0 },
-        { el: "s4", in: 11.0, out: 15.0 },
-        { el: "s5", in: 15.0, out: 18.5 },
-      ];
-      const DURATION = 18.5;
+      const CUTS = [0, 4.5, 9.0, 13.5, 16.5, 20.0, 25.5, 31.0, 34.5, 38.0, 41.5, 44.5, 47.5, 50.5, 54.0];
+      const DURATION = 58.0;
+
+      const SCENES = CUTS.map((start, i) => ({
+        el: `s${i + 1}`,
+        in: start,
+        out: CUTS[i + 1] ?? DURATION,
+      }));
+
       window.AD_DURATION = DURATION;
+      /* The renderer hands these to the soundtrack so picture and sound cut
+         together — every scene change gets an impact and a rise into it. */
+      window.AD_MARKS = {
+        hits: CUTS.slice(1).concat([27.6]),
+        risers: CUTS.slice(1),
+        dropAt: 13.5,
+      };
 
       const $ = (id) => document.getElementById(id);
-
-      /* Progress of t across [a,b], clamped. */
       const p = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-
-      /* Easings. outExpo is the one that makes motion feel expensive: it
-         arrives fast and settles, rather than sliding at a constant rate. */
       const outExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
       const outBack = (x) => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
       const inQuad = (x) => x * x;
 
-      /* A decaying wobble, for impacts. */
-      const shakeAt = (t, at, amp = 26, decay = 14) => {
+      const shakeAt = (t, at, amp = 22, dec = 14) => {
         const d = t - at;
         if (d < 0 || d > 0.5) return 0;
-        return Math.sin(d * 92) * amp * Math.exp(-d * decay);
+        return Math.sin(d * 92) * amp * Math.exp(-d * dec);
       };
 
-      /* Slide + fade + soft motion blur, the workhorse for every line. */
-      function enter(el, t, at, dur, dy = 90, blur = 16) {
+      /* Slide, fade and a touch of motion blur — the workhorse for every line. */
+      function enter(el, t, at, dur, dy = 80, blur = 14) {
         const k = p(t, at, at + dur);
         const e = outExpo(k);
         el.style.opacity = k <= 0 ? 0 : Math.min(1, k * 2.2);
@@ -389,92 +484,125 @@
       }
 
       function seek(t) {
-        /* Scene visibility, with a hard cut rather than a dissolve — cuts
-           read as edited, dissolves read as a slideshow. */
         for (const s of SCENES) {
           $(s.el).style.opacity = t >= s.in && t < s.out ? 1 : 0;
         }
 
-        /* Whole-frame shake on each cut and on the stamp. */
-        const sh =
-          shakeAt(t, 3.6) + shakeAt(t, 7.0) + shakeAt(t, 11.0, 34) +
-          shakeAt(t, 15.0) + shakeAt(t, 13.35, 40, 11);
+        const sh = CUTS.slice(1).reduce((a, c) => a + shakeAt(t, c), 0) + shakeAt(t, 27.6, 34, 11);
         $("stage").style.transform = `translate3d(${sh * 0.5}px,${sh}px,0)`;
 
-        /* One-frame flashes on the cuts, and a gold one on the seal. */
-        const fl = [3.6, 7.0, 11.0, 15.0].reduce(
-          (a, c) => a + Math.max(0, 1 - Math.abs(t - c) / 0.09), 0,
+        const fl = CUTS.slice(1).reduce(
+          (a, c) => a + Math.max(0, 1 - Math.abs(t - c) / 0.08), 0,
         );
-        const gold = Math.max(0, 1 - Math.abs(t - 13.35) / 0.14);
+        const gold = Math.max(0, 1 - Math.abs(t - 27.6) / 0.14);
         $("flash").style.background = gold > fl ? "#ffc53d" : "#c4b5fd";
-        $("flash").style.opacity = Math.min(0.9, Math.max(fl, gold) * 0.75);
+        $("flash").style.opacity = Math.min(0.88, Math.max(fl, gold) * 0.72);
 
-        /* Background never sits still: the grid drifts, the scan line falls. */
-        $("grid").style.transform =
-          `translate3d(${-((t * 14) % 90)}px,${-((t * 22) % 90)}px,0)`;
+        $("grid").style.transform = `translate3d(${-((t * 14) % 90)}px,${-((t * 22) % 90)}px,0)`;
         $("scan").style.top = `${((t * 620) % 2400) - 300}px`;
         $("glow").style.opacity = 0.72 + 0.28 * Math.sin(t * 1.7);
 
-        /* ---- 1 — the claim ---------------------------------------------- */
-        enter($("s1k"), t, 0.15, 0.7, 40, 8);
-        enter($("s1w"), t, 0.45, 0.85, 130, 26);
-        enter($("s1sub"), t, 2.35, 0.6, 46, 10);
+        /* 1 — hook */
+        enter($("s1k"), t, 0.15, 0.6, 34, 8);
+        enter($("s1h"), t, 0.4, 0.9, 120, 24);
 
-        /* Chromatic split rides the entrance and settles to nothing. */
-        const ca = Math.max(0, 1 - p(t, 0.45, 1.5)) * 22;
-        $("s1w").querySelector(".r").style.transform = `translate3d(${-ca}px,0,0)`;
-        $("s1w").querySelector(".c").style.transform = `translate3d(${ca}px,0,0)`;
+        /* 2 — the grind, one line at a time so it accumulates */
+        enter($("s2a"), t, 4.6, 0.5, 110, 22);
+        enter($("s2b"), t, 5.3, 0.5, 110, 22);
+        enter($("s2c"), t, 6.0, 0.5, 110, 22);
 
-        /* The strike-through is the whole point of the scene. */
-        $("s1i").style.transform = `scaleX(${outExpo(p(t, 1.75, 2.15))})`;
+        /* 3 — the lie, struck out */
+        enter($("s3k"), t, 9.1, 0.45, 30, 8);
+        enter($("s3h"), t, 9.3, 0.7, 100, 22);
+        enter($("s3sub"), t, 11.6, 0.55, 40, 10);
+        const ca = Math.max(0, 1 - p(t, 9.3, 10.2)) * 20;
+        $("s3w").querySelector(".r").style.transform = `translate3d(${-ca}px,0,0)`;
+        $("s3w").querySelector(".c").style.transform = `translate3d(${ca}px,0,0)`;
+        $("s3i").style.transform = `scaleX(${outExpo(p(t, 10.5, 10.95))})`;
 
-        /* ---- 2 — the problem -------------------------------------------- */
-        enter($("s2a"), t, 3.7, 0.55, 150, 30);
-        enter($("s2b"), t, 3.95, 0.55, 150, 30);
-        enter($("s2sub"), t, 4.7, 0.6, 46, 10);
-        /* A short horizontal tear, twice, so the word feels unstable. */
-        const g = (c) => (Math.abs(t - c) < 0.1 ? (Math.random() - 0.5) * 60 : 0);
-        $("s2b").style.marginLeft = `${g(5.25) + g(6.1)}px`;
+        /* 4 — the turn */
+        enter($("s4h"), t, 13.6, 0.7, 100, 22);
 
-        /* ---- 3 — the code ------------------------------------------------ */
-        enter($("s3k"), t, 7.1, 0.5, 34, 8);
-        enter($("s3h"), t, 7.25, 0.7, 110, 22);
-        enter($("s3sub"), t, 9.5, 0.6, 46, 10);
+        /* 5 — brand */
+        enter($("s5l"), t, 16.6, 0.6, 70, 16);
+        enter($("s5h"), t, 16.9, 0.7, 90, 18);
 
+        /* 6 — the code types itself */
+        enter($("s6k"), t, 20.1, 0.45, 30, 8);
+        enter($("s6h"), t, 20.25, 0.6, 90, 18);
+        enter($("codebox"), t, 21.0, 0.5, 56, 12);
+        enter($("s6sub"), t, 23.4, 0.55, 40, 10);
         const CODE = "RV-K7M2QX";
-        const typed = Math.floor(p(t, 8.05, 9.35) * CODE.length);
+        const typed = Math.floor(p(t, 21.2, 22.9) * CODE.length);
         $("codetext").textContent = CODE.slice(0, typed);
-        $("caret").style.opacity = t > 9.35 ? 0 : (Math.floor(t * 6) % 2 ? 0.2 : 1);
-        enter($("codebox"), t, 7.9, 0.5, 60, 12);
+        $("caret").style.opacity = t > 22.9 ? 0 : Math.floor(t * 6) % 2 ? 0.2 : 1;
 
-        /* ---- 4 — the record assembles ------------------------------------ */
-        enter($("card"), t, 11.1, 0.7, 120, 24);
-        $("spine").style.transform = `scaleY(${outExpo(p(t, 11.5, 12.1))})`;
-        enter($("c0"), t, 11.75, 0.4, 30, 6);
-        enter($("c1"), t, 12.35, 0.4, 34, 6);
-        enter($("c2"), t, 12.5, 0.4, 34, 6);
-        enter($("c3"), t, 12.65, 0.4, 34, 6);
-        enter($("s4sub"), t, 13.8, 0.6, 40, 10);
+        /* 7 — the record assembles, then the seal lands on it */
+        enter($("s7k"), t, 25.6, 0.45, 30, 8);
+        enter($("card"), t, 25.8, 0.65, 100, 20);
+        $("spine").style.transform = `scaleY(${outExpo(p(t, 26.1, 26.7))})`;
+        enter($("c0"), t, 26.3, 0.35, 26, 6);
+        enter($("c1"), t, 26.9, 0.35, 30, 6);
+        enter($("c2"), t, 27.02, 0.35, 30, 6);
+        enter($("c3"), t, 27.14, 0.35, 30, 6);
+        enter($("s7sub"), t, 28.6, 0.55, 40, 10);
 
-        /* The rank sweeps its gradient, then the seal lands on top of it. */
-        const sweep = outExpo(p(t, 12.0, 13.1));
+        const sweep = outExpo(p(t, 26.5, 27.5));
         $("rank").style.backgroundSize = `${220 - 120 * sweep}% 100%`;
         $("rank").style.backgroundPosition = `${(1 - sweep) * 120}% 0`;
-        $("rank").style.opacity = Math.min(1, p(t, 11.9, 12.3) * 1.4);
+        $("rank").style.opacity = Math.min(1, p(t, 26.4, 26.8) * 1.4);
 
-        const sk = p(t, 13.1, 13.6);
+        const sk = p(t, 27.35, 27.85);
         $("seal").style.opacity = sk <= 0 ? 0 : 1;
         $("seal").style.transform =
           `scale(${sk >= 1 ? 1 : 2.4 - 1.4 * outBack(sk)}) rotate(${(1 - outExpo(sk)) * -70}deg)`;
 
-        /* ---- 5 — lockup --------------------------------------------------- */
-        enter($("lock"), t, 15.1, 0.6, 70, 16);
-        enter($("s5h"), t, 15.35, 0.7, 90, 18);
-        enter($("url"), t, 15.75, 0.5, 40, 8);
-        enter($("foot"), t, 15.95, 0.5, 34, 8);
-        /* A slow push on the last beat, so the frame is never static. */
-        const push = 1 + inQuad(p(t, 15.0, DURATION)) * 0.05;
-        $("s5").style.transform = `scale(${push})`;
+        /* 8 — presence, with the number arriving rather than appearing */
+        enter($("s8k"), t, 31.1, 0.4, 28, 8);
+        enter($("s8h"), t, 31.25, 0.55, 80, 16);
+        enter($("s8d"), t, 31.7, 0.5, 50, 12);
+        enter($("s8sub"), t, 32.7, 0.5, 36, 10);
+        $("s8n").textContent = Math.round(outExpo(p(t, 31.8, 33.0)) * 12);
+
+        /* 9 — the two games */
+        enter($("s9k"), t, 34.6, 0.4, 28, 8);
+        enter($("s9c"), t, 34.8, 0.6, 80, 16);
+        enter($("s9sub"), t, 36.2, 0.5, 36, 10);
+
+        /* 10 — squad nights */
+        enter($("s10k"), t, 38.1, 0.4, 28, 8);
+        enter($("s10h"), t, 38.25, 0.5, 70, 14);
+        enter($("s10c"), t, 38.6, 0.55, 70, 14);
+        enter($("s10sub"), t, 39.9, 0.5, 36, 10);
+        $("s10n").textContent = Math.round(outExpo(p(t, 38.8, 40.2)) * 14);
+
+        /* 11 — confirmation */
+        enter($("s11k"), t, 41.6, 0.4, 28, 8);
+        enter($("s11h"), t, 41.75, 0.5, 70, 14);
+        enter($("s11p"), t, 42.4, 0.45, 40, 10);
+        enter($("s11sub"), t, 42.9, 0.5, 36, 10);
+
+        /* 12 — privacy */
+        enter($("s12k"), t, 44.6, 0.4, 28, 8);
+        enter($("s12h"), t, 44.75, 0.5, 70, 14);
+        enter($("s12sub"), t, 45.5, 0.5, 36, 10);
+
+        /* 13 — the card */
+        enter($("s13k"), t, 47.6, 0.4, 28, 8);
+        enter($("s13h"), t, 47.75, 0.5, 70, 14);
+        enter($("s13c"), t, 48.1, 0.55, 70, 14);
+        enter($("s13sub"), t, 49.0, 0.5, 36, 10);
+
+        /* 14 — the promise, stacked */
+        enter($("s14a"), t, 50.6, 0.5, 100, 20);
+        enter($("s14b"), t, 51.2, 0.5, 100, 20);
+        enter($("s14c"), t, 51.8, 0.5, 100, 20);
+
+        /* 15 — the ask, on a slow push so the last frame is never static */
+        enter($("s15l"), t, 54.1, 0.6, 70, 16);
+        enter($("url"), t, 54.5, 0.5, 40, 8);
+        enter($("foot"), t, 54.75, 0.5, 34, 8);
+        $("s15").style.transform = `scale(${1 + inQuad(p(t, 54.0, DURATION)) * 0.05})`;
       }
 
       window.seek = seek;

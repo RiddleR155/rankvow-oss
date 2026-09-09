@@ -22,9 +22,10 @@
  */
 
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { renderSoundtrack, SAMPLE_RATE } from "./ad/soundtrack.mjs";
 let puppeteer, ffmpegPath;
 try {
   puppeteer = (await import("puppeteer-core")).default;
@@ -84,7 +85,13 @@ await page.evaluate(() => document.fonts.ready);
 await new Promise((r) => setTimeout(r, 400));
 
 const duration = await page.evaluate(() => window.AD_DURATION);
+const marks = await page.evaluate(() => window.AD_MARKS ?? {});
 const total = Math.round(duration * FPS);
+
+// The soundtrack is synthesised against the same cut list the picture uses, so
+// every impact lands on the frame the scene changes rather than near it.
+const PCM = join(ROOT, "scripts", "ad", ".soundtrack.pcm");
+writeFileSync(PCM, renderSoundtrack(duration, marks));
 
 const ffmpeg = spawn(ffmpegPath, [
   "-y",
@@ -94,6 +101,19 @@ const ffmpeg = spawn(ffmpegPath, [
   String(FPS),
   "-i",
   "-",
+  "-f",
+  "s16le",
+  "-ar",
+  String(SAMPLE_RATE),
+  "-ac",
+  "2",
+  "-i",
+  PCM,
+  "-c:a",
+  "aac",
+  "-b:a",
+  "192k",
+  "-shortest",
   "-c:v",
   "libx264",
   "-profile:v",
@@ -142,5 +162,6 @@ for (let i = 0; i < total; i += 1) {
 ffmpeg.stdin.end();
 await browser.close();
 await done;
+rmSync(PCM, { force: true });
 
 console.log(`Wrote ${OUT} — ${duration}s, ${WIDTH}x${HEIGHT}, ${FPS}fps`);
