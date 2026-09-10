@@ -21,11 +21,12 @@
  * Chromium-family binary works — set AD_BROWSER to override.
  */
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, writeFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderSoundtrack, SAMPLE_RATE } from "./ad/soundtrack.mjs";
+import { renderVoice, duckEnvelope, VOICE_NAME } from "./ad/voice.mjs";
 let puppeteer, ffmpegPath;
 try {
   puppeteer = (await import("puppeteer-core")).default;
@@ -88,10 +89,71 @@ const duration = await page.evaluate(() => window.AD_DURATION);
 const marks = await page.evaluate(() => window.AD_MARKS ?? {});
 const total = Math.round(duration * FPS);
 
-// The soundtrack is synthesised against the same cut list the picture uses, so
-// every impact lands on the frame the scene changes rather than near it.
+/* ---------------------------------------------------------------------------
+ * Audio
+ *
+ * Three parts, mixed here rather than left to ffmpeg so the result is exact:
+ * a music bed, a voiceover placed line by line, and a duck that pulls the bed
+ * down whenever the voice is speaking. Ducking is what makes a narrated ad
+ * sound mixed rather than layered.
+ *
+ * Drop an mp3 or wav at scripts/ad/music.mp3 and it replaces the synth — the
+ * intended path once there is a proper track from a free-licence library.
+ * ------------------------------------------------------------------------ */
+const samples = Math.ceil(duration * SAMPLE_RATE);
+
+const custom = ["music.mp3", "music.wav", "music.m4a"]
+  .map((f) => join(ROOT, "scripts", "ad", f))
+  .find((f) => existsSync(f));
+
+let bed;
+if (custom) {
+  const res = spawnSync(
+    ffmpegPath,
+    [
+      "-v",
+      "quiet",
+      "-i",
+      custom,
+      "-f",
+      "s16le",
+      "-ar",
+      String(SAMPLE_RATE),
+      "-ac",
+      "2",
+      "-",
+    ],
+    { maxBuffer: 1 << 29 },
+  );
+  if (res.status !== 0) throw new Error(`Could not decode ${custom}`);
+  bed = res.stdout;
+  console.log(`Music: ${custom.split(/[\/]/).pop()}`);
+} else {
+  bed = renderSoundtrack(duration, marks);
+  console.log("Music: synthesised (drop scripts/ad/music.mp3 to replace)");
+}
+
+console.log(`Voice: ${VOICE_NAME}`);
+const voice = renderVoice(ffmpegPath, duration, SAMPLE_RATE);
+const duck = duckEnvelope(voice, SAMPLE_RATE);
+
+const mix = Buffer.alloc(samples * 4);
+for (let i = 0; i < samples; i += 1) {
+  const at = i * 4;
+  const bl = at + 1 < bed.length ? bed.readInt16LE(at) / 32768 : 0;
+  const br = at + 3 < bed.length ? bed.readInt16LE(at + 2) / 32768 : 0;
+  /* The bed sits under the voice at all times, not only while it speaks. */
+  const v = voice[i] * 1.05;
+  const g = duck[i] * (custom ? 0.62 : 0.7);
+
+  const l = Math.max(-1, Math.min(1, bl * g + v));
+  const r = Math.max(-1, Math.min(1, br * g + v));
+  mix.writeInt16LE((l * 32767) | 0, at);
+  mix.writeInt16LE((r * 32767) | 0, at + 2);
+}
+
 const PCM = join(ROOT, "scripts", "ad", ".soundtrack.pcm");
-writeFileSync(PCM, renderSoundtrack(duration, marks));
+writeFileSync(PCM, mix);
 
 const ffmpeg = spawn(ffmpegPath, [
   "-y",
