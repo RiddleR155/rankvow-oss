@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CACHE = join(HERE, ".vo");
 
-const VOICE = "en-US-AndrewMultilingualNeural";
+const VOICE = "en-US-ChristopherNeural";
 /* Slightly quick: ad reads flat at natural pace, and every line has a slot. */
 const RATE = "+8%";
 
@@ -37,12 +37,20 @@ const RATE = "+8%";
  * Lengths are budgeted against the gap to the next line at roughly three
  * words a second, which is what this voice does at +8%.
  */
+/*
+ * Some words are spelled for the ear rather than the page.
+ *
+ * "queue" came out as "kwe": the voice is reading English orthography, and
+ * that word is a trap in it. "cue" is the same sound and reads correctly.
+ * Changing voices does not help — every Edge voice shares one text-to-phoneme
+ * frontend, so they all make the same mistake. The fix is always the spelling.
+ */
 export const SCRIPT = [
   { at: 0.55, text: "No friends to play ranked with?" },
-  { at: 4.95, text: "Solo queue. Random teammates. Every single night." },
+  { at: 4.95, text: "Solo cue. Random teammates. Every single night." },
   { at: 9.45, text: "Or worse. Someone who bought their rank." },
   { at: 13.95, text: "Don't worry." },
-  { at: 16.95, text: "Rankvow. Verified rank, real matches." },
+  { at: 16.95, text: "Rank vow. Verified rank, real matches." },
   {
     at: 20.45,
     text: "We give you a code only you can use. Put it in game, send the screenshot.",
@@ -58,7 +66,7 @@ export const SCRIPT = [
   { at: 44.85, text: "Your handles stay private until you match." },
   { at: 47.85, text: "And share your verified card." },
   { at: 50.85, text: "Find a squad. Make new friends. Play tonight." },
-  { at: 54.35, text: "Rankvow dot vercel dot app. It's free." },
+  { at: 54.35, text: "Rank vow dot ver sell dot app. It's free." },
 ];
 
 function synthesise(text) {
