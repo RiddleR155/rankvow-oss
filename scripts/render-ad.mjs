@@ -27,6 +27,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderSoundtrack, SAMPLE_RATE } from "./ad/soundtrack.mjs";
 import { renderVoice, duckEnvelope, VOICE_NAME } from "./ad/voice.mjs";
+import { buildBackground, hasKey } from "./ad/broll.mjs";
 let puppeteer, ffmpegPath;
 try {
   puppeteer = (await import("puppeteer-core")).default;
@@ -76,9 +77,22 @@ const browser = await puppeteer.launch({
   ],
 });
 
+/* Footage first: whether it exists decides how the page is rendered, because
+   compositing over video needs frames with an alpha channel. */
+const BG = join(ROOT, "scripts", "ad", ".background.mp4");
+let background = null;
+if (hasKey()) {
+  console.log("B-roll: fetching from Pexels…");
+  background = await buildBackground(ffmpegPath, 58, BG);
+  console.log(background ? "B-roll: ready" : "B-roll: none usable, plain background");
+} else {
+  console.log("B-roll: no PEXELS_API_KEY, plain background");
+}
+
 const page = await browser.newPage();
 await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: 1 });
-await page.goto(pathToFileURL(PAGE).href, { waitUntil: "networkidle0" });
+const pageUrl = pathToFileURL(PAGE).href + (background ? "?broll=1" : "");
+await page.goto(pageUrl, { waitUntil: "networkidle0" });
 
 // Google Fonts arrive over the network. Capturing before they land would bake
 // the fallback face into the first second of the video.
@@ -157,6 +171,7 @@ writeFileSync(PCM, mix);
 
 const ffmpeg = spawn(ffmpegPath, [
   "-y",
+  ...(background ? ["-i", background] : []),
   "-f",
   "image2pipe",
   "-framerate",
@@ -171,6 +186,9 @@ const ffmpeg = spawn(ffmpegPath, [
   "2",
   "-i",
   PCM,
+  ...(background
+    ? ["-filter_complex", "[0:v][1:v]overlay=shortest=1:format=auto[v]", "-map", "[v]", "-map", "2:a"]
+    : []),
   "-c:a",
   "aac",
   "-b:a",
@@ -210,7 +228,11 @@ process.stdout.write(`Rendering ${total} frames at ${FPS}fps…\n`);
 
 for (let i = 0; i < total; i += 1) {
   await page.evaluate((t) => window.seek(t), i / FPS);
-  const shot = await page.screenshot({ type: "png", optimizeForSpeed: true });
+  const shot = await page.screenshot({
+    type: "png",
+    optimizeForSpeed: true,
+    omitBackground: Boolean(background),
+  });
 
   if (!ffmpeg.stdin.write(shot)) {
     await new Promise((r) => ffmpeg.stdin.once("drain", r));
@@ -225,5 +247,6 @@ ffmpeg.stdin.end();
 await browser.close();
 await done;
 rmSync(PCM, { force: true });
+rmSync(BG, { force: true });
 
 console.log(`Wrote ${OUT} — ${duration}s, ${WIDTH}x${HEIGHT}, ${FPS}fps`);

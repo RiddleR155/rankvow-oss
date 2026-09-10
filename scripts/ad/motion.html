@@ -42,6 +42,31 @@
 
       html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
 
+      /* With footage behind, the ad's own background has to get out of the
+         way — but only partly. The violet glow and the vignette stay, because
+         they are what grade the clip into the product's palette instead of
+         leaving it looking like stock. */
+      html.broll, html.broll body { background: transparent; }
+      html.broll #stage { background: transparent; }
+      html.broll #grid { opacity: 0.35; }
+      html.broll #vig { background: radial-gradient(92% 78% at 50% 50%, rgba(8,8,12,0.18) 34%, rgba(8,8,12,0.86)); }
+
+      /* Type sits in the middle third, so that band gets its own shade rather
+         than dimming the whole clip. Darkening everything is what made the
+         footage invisible; darkening only what sits under words does not. */
+      #scrim { position: absolute; inset: 0; opacity: 0; }
+      html.broll #scrim {
+        opacity: 1;
+        background: linear-gradient(
+          180deg,
+          rgba(8,8,12,0.42) 0%,
+          rgba(8,8,12,0.78) 26%,
+          rgba(8,8,12,0.86) 50%,
+          rgba(8,8,12,0.74) 74%,
+          rgba(8,8,12,0.42) 100%
+        );
+      }
+
       #stage {
         position: relative;
         width: 1080px; height: 1920px;
@@ -108,8 +133,12 @@
         );
         opacity: 0;
       }
-      /* Per-letter type: each glyph is its own box so it can be staggered. */
+      /* Per-letter type: each glyph is its own box so it can be staggered.
+         The word wrapper is what stops the browser breaking mid-word — with
+         every letter its own inline-block, "friends" was a legal wrap point
+         after every single character. */
       .ltr { display: inline-block; will-change: transform; }
+      .wd { display: inline-block; white-space: nowrap; }
 
       .scene {
         position: absolute; inset: 0;
@@ -267,6 +296,7 @@
       <div id="grid"></div>
       <div id="glow"></div>
       <div id="scan"></div>
+      <div id="scrim"></div>
 
       <!-- 1 — the hook -->
       <section class="scene" id="s1">
@@ -491,6 +521,10 @@
     </div>
 
     <script>
+      if (new URLSearchParams(location.search).get("broll") === "1") {
+        document.documentElement.classList.add("broll");
+      }
+
       const CUTS = [0, 4.5, 9.0, 13.5, 16.5, 20.0, 25.5, 31.0, 34.5, 38.0, 41.5, 44.5, 47.5, 50.5, 54.0];
       const DURATION = 58.0;
 
@@ -550,11 +584,21 @@
           for (const child of [...node.childNodes]) {
             if (child.nodeType === 3) {
               const frag = document.createDocumentFragment();
-              for (const ch of child.textContent) {
-                const sp = document.createElement("span");
-                sp.className = "ltr";
-                sp.textContent = ch === " " ? " " : ch;
-                frag.appendChild(sp);
+              for (const part of child.textContent.split(/(\s+)/)) {
+                if (part === "") continue;
+                if (/^\s+$/.test(part)) {
+                  frag.appendChild(document.createTextNode(part));
+                  continue;
+                }
+                const word = document.createElement("span");
+                word.className = "wd";
+                for (const ch of part) {
+                  const sp = document.createElement("span");
+                  sp.className = "ltr";
+                  sp.textContent = ch;
+                  word.appendChild(sp);
+                }
+                frag.appendChild(word);
               }
               node.replaceChild(frag, child);
             } else if (child.nodeType === 1 && child.tagName !== "BR") {

@@ -48,3 +48,4 @@ scripts/ad/out/
 scripts/ad/*.mp4
 scripts/ad/.vo/
 scripts/ad/music.*
+scripts/ad/.broll/
