@@ -17,7 +17,7 @@
 export const GAMES = ["Tekken 8", "Valorant"] as const;
 export type Game = (typeof GAMES)[number];
 
-export const DEFAULT_GAME: Game = "Valorant";
+export const DEFAULT_GAME: Game = "Tekken 8";
 
 /** Games we still know the ladder for, including retired ones. */
 export const KNOWN_GAMES = ["Tekken 8", "Valorant", "Apex Legends"] as const;
