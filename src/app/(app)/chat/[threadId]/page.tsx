@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { getBlockedIds } from "@/lib/safety";
 import { getHandles, hasAnyHandle } from "@/lib/handles";
+import { credentialKey, getVerifiedRankMap } from "@/lib/credentials";
 import { getMyVerdicts, readyToConfirm } from "@/lib/confirmations";
 import { MatchConfirm } from "@/components/MatchConfirm";
 import { SafetyMenu } from "@/components/SafetyMenu";
@@ -22,7 +23,7 @@ type Participant = {
   user_id: string;
   profile: Pick<
     ProfileRow,
-    "id" | "username" | "avatar_url" | "rank" | "is_verified"
+    "id" | "username" | "avatar_url" | "rank" | "is_verified" | "main_game"
   > | null;
 };
 
@@ -47,14 +48,14 @@ export default async function ChatThreadPage({
     supabase
       .from("chat_participants")
       .select(
-        "user_id, profile:profiles!chat_participants_user_id_fkey(id, username, avatar_url, rank, is_verified)",
+        "user_id, profile:profiles!chat_participants_user_id_fkey(id, username, avatar_url, rank, is_verified, main_game)",
       )
       .eq("thread_id", threadId),
     supabase
       .from("messages")
       .select("*")
       .eq("thread_id", threadId)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(200),
   ]);
 
@@ -71,6 +72,22 @@ export default async function ChatThreadPage({
 
   const game =
     (thread as unknown as { post: { game: string } | null }).post?.game ?? null;
+  const verifiedRanks = await getVerifiedRankMap(
+    supabase,
+    others.map((row) => row.user_id),
+  );
+  function rankForGame(row: Participant) {
+    if (!game || !row.profile) return { rank: null, verified: false };
+    if (row.profile.main_game === game) {
+      const approved = verifiedRanks.get(credentialKey(row.user_id, game));
+      return {
+        rank: row.profile.rank,
+        verified: Boolean(row.profile.is_verified && approved === row.profile.rank),
+      };
+    }
+    const rank = verifiedRanks.get(credentialKey(row.user_id, game)) ?? null;
+    return { rank, verified: Boolean(rank) };
+  }
 
   // Only worth asking once there has been time to actually play.
   const askable =
@@ -125,12 +142,12 @@ export default async function ChatThreadPage({
                 className="inline-flex items-center gap-1"
               >
                 {row.profile?.username ?? "unknown"}
-                {row.profile?.is_verified && <VerifiedSeal size={13} />}
+                {rankForGame(row).verified && <VerifiedSeal size={13} />}
               </span>
             ))}
           </p>
           <p className="mt-0.5 truncate font-mono text-micro tracking-[0.14em] text-faint uppercase">
-            {others.map((row) => row.profile?.rank ?? "Unranked").join(" · ")}
+            {others.map((row) => rankForGame(row).rank ?? "Unranked").join(" · ")}
           </p>
         </div>
       </header>
@@ -170,7 +187,7 @@ export default async function ChatThreadPage({
         myHandles={myHandles}
         game={game}
         canSend={!anyBlocked}
-        initialMessages={(messageRows ?? []) as MessageRow[]}
+        initialMessages={((messageRows ?? []) as MessageRow[]).reverse()}
         participants={Object.fromEntries(
           participants.map((row) => [
             row.user_id,
@@ -190,7 +207,7 @@ export default async function ChatThreadPage({
             ratedId={row.user_id}
             username={row.profile?.username ?? null}
             game={game}
-            rank={row.profile?.rank ?? null}
+            rank={rankForGame(row).rank}
             existing={myVerdicts.get(row.user_id)}
           />
         ))}

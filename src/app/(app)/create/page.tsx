@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { requireProfile } from "@/lib/auth";
+import { getCredentials } from "@/lib/credentials";
 import { ScreenHeader } from "@/components/ui/Record";
 import { CreateLfgForm } from "./CreateLfgForm";
 
@@ -20,6 +21,10 @@ export default async function CreatePage() {
   const verifiedGames = Array.from(
     new Set((verifications ?? []).map((row) => row.game)),
   );
+  const credentials = await getCredentials(supabase, user.id);
+  const credentialRanks = Object.fromEntries(
+    credentials.map(({ game, rank }) => [game, rank]),
+  );
 
   return (
     <div>
@@ -33,6 +38,7 @@ export default async function CreatePage() {
         myGame={profile.main_game}
         myRank={profile.rank}
         verifiedGames={verifiedGames}
+        credentialRanks={credentialRanks}
         me={{
           username: profile.username,
           avatarUrl: profile.avatar_url,

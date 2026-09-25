@@ -22,10 +22,26 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     .eq("status", "pending")
     .neq("responder_id", user.id);
 
+  const { data: approvedRank } = await supabase
+    .from("rank_verifications")
+    .select("claimed_rank")
+    .eq("user_id", user.id)
+    .eq("game", profile.main_game)
+    .eq("status", "approved")
+    .order("reviewed_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const currentRankVerified = Boolean(
+    profile.is_verified &&
+      profile.rank &&
+      approvedRank?.claimed_rank === profile.rank,
+  );
+
   const { data: latestVerification } = await supabase
     .from("rank_verifications")
     .select("status")
     .eq("user_id", user.id)
+    .eq("game", profile.main_game)
     .order("submitted_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -46,7 +62,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         avatarUrl: profile.avatar_url,
         rank: profile.rank,
         game: profile.main_game,
-        verified: profile.is_verified,
+        verified: currentRankVerified,
       }}
     >
       <div className="flex w-full">
@@ -55,13 +71,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <SideNav
           pendingRequests={count ?? 0}
           isAdmin={profile.is_admin}
-          isVerified={profile.is_verified}
+          isVerified={currentRankVerified}
         />
 
         <main className="min-w-0 flex-1 px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-16">
           <div className="mx-auto w-full max-w-7xl">
             <VerifyNudge
-              isVerified={profile.is_verified}
+              isVerified={currentRankVerified}
               verificationStatus={latestVerification?.status ?? null}
             />
             {children}
@@ -71,7 +87,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <BottomNav
           pendingRequests={count ?? 0}
           isAdmin={profile.is_admin}
-          isVerified={profile.is_verified}
+          isVerified={currentRankVerified}
         />
       </div>
     </PresenceProvider>

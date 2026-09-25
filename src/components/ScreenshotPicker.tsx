@@ -19,10 +19,14 @@ import { Button } from "@/components/ui/Button";
 export function ScreenshotPicker({
   name = "screenshot_url",
   hashName = "screenshot_hash",
+  game,
+  purpose = "rank",
 }: {
   name?: string;
   /** null for shots that are not checked against previous submissions. */
   hashName?: string | null;
+  game: string;
+  purpose?: "rank" | "challenge";
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState("");
@@ -107,11 +111,18 @@ export function ScreenshotPicker({
           className="flex w-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line bg-ink-700 px-4 py-10 text-center transition-colors hover:border-accent/45"
         >
           <span className="font-display text-body text-paper">
-            {busy ? "Uploading…" : "Upload your rank screen"}
+            {busy
+              ? "Uploading…"
+              : purpose === "challenge"
+                ? "Upload your crosshair screen"
+                : "Upload your rank screen"}
           </span>
           <span className="max-w-xs text-caption text-muted">
-            Open Apex, go to your ranked card, and screenshot it. Your name and
-            rank must be readable.
+            {purpose === "challenge"
+              ? "Show the crosshair profile name with today's code clearly visible."
+              : game === "Tekken 8"
+                ? "Show your player name, current rank, and today's challenge code."
+                : "Show your player name and current rank on the Valorant career screen."}
           </span>
         </button>
       )}

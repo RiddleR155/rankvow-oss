@@ -106,7 +106,7 @@ export function ChatThread({
 
   return (
     <div className="rise flex min-h-[60dvh] flex-col">
-      <div className="flex-1 space-y-3 pb-4">
+      <div className={clsx("flex-1 pb-4", messages.length > 0 && "flex flex-col justify-end")}>
         {messages.length === 0 ? (
           <div className="record px-6 py-12 text-center">
             <p className="font-mono text-micro tracking-[0.24em] text-faint uppercase">
@@ -116,8 +116,8 @@ export function ChatThread({
               No messages yet
             </p>
             <p className="mx-auto mt-1.5 max-w-xs text-caption text-muted">
-              Say hi, swap in-game names, and agree a time. Rankvow stops here —
-              the game happens in Apex.
+              Say hi, swap in-game names, and agree a time. Then meet in
+              {game ? ` ${game}` : " your game"} to play.
             </p>
           </div>
         ) : (

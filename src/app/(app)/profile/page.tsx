@@ -8,7 +8,7 @@ import { Credentials } from "@/components/Credentials";
 import { Record, ScreenHeader, Spec } from "@/components/ui/Record";
 import { ButtonLink } from "@/components/ui/Button";
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
+import { GameGlyph } from "@/components/GameMark";
 import { ShareCard } from "@/components/ShareCard";
 
 export const metadata: Metadata = { title: "Your profile" };
@@ -35,10 +35,18 @@ export default async function ProfilePage() {
        * beside it rather than stacked underneath in a narrow strip.
        */}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <ProfileView profile={profile} />
+        <ProfileView
+          profile={profile}
+          approvedCurrentRank={
+            credentials.find((item) => item.game === profile.main_game)?.rank ?? null
+          }
+        />
 
         <div className="space-y-5">
-          <Record className="p-5 pl-6" spineColor="var(--color-seal)">
+          <Record
+            className="p-5 pl-6"
+            spineColor={credentials.length > 0 ? "var(--color-seal)" : "var(--color-accent)"}
+          >
             {credentials.length > 0 ? (
               <Credentials
                 credentials={credentials}
@@ -47,14 +55,14 @@ export default async function ProfilePage() {
             ) : (
               <>
                 <div className="flex items-center gap-3">
-                  <VerifiedSeal size={26} />
+                  <GameGlyph game={profile.main_game} size={26} className="text-accent" />
                   <p className="font-display text-lead font-bold text-paper">
                     Nothing verified yet
                   </p>
                 </div>
                 <p className="mt-2 text-body text-muted">
-                  One screenshot of your rank screen and a person checks it. It
-                  is the only thing that separates your profile from a claim.
+                  Submit your rank evidence for human review. Valorant asks for
+                  two screenshots; an approved rank earns the gold seal.
                 </p>
               </>
             )}

@@ -3,10 +3,11 @@ import Link from "next/link";
 
 import { requireProfile } from "@/lib/auth";
 import { getCredentials } from "@/lib/credentials";
+import { isGame } from "@/lib/ranks";
 import { SCREENSHOTS_BUCKET } from "@/lib/constants";
 import type { RankVerificationRow } from "@/lib/database.types";
 import { Record, ScreenHeader } from "@/components/ui/Record";
-import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
+import { GameGlyph } from "@/components/GameMark";
 import { Credentials } from "@/components/Credentials";
 import { ButtonLink } from "@/components/ui/Button";
 import { timeAgo } from "@/lib/time";
@@ -18,7 +19,11 @@ export default async function VerifyPage({
   searchParams,
 }: PageProps<"/verify">) {
   const { supabase, user, profile } = await requireProfile();
-  const { from } = await searchParams;
+  const { from, game: requestedGame } = await searchParams;
+  const initialGame =
+    typeof requestedGame === "string" && isGame(requestedGame)
+      ? requestedGame
+      : profile.main_game;
 
   // Verification is per game, so the whole page reads per game.
   const { data } = await supabase
@@ -77,8 +82,10 @@ export default async function VerifyPage({
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div>
           <VerifyForm
+            key={initialGame}
             currentGame={profile.main_game}
             currentRank={profile.rank}
+            initialGame={initialGame}
             pendingGames={pendingGames}
           />
 
@@ -106,10 +113,10 @@ export default async function VerifyPage({
             <Record
               key={row.id}
               className="p-4 pl-5"
-              spineColor="var(--color-seal)"
+              spineColor="var(--color-accent)"
             >
               <div className="flex items-center gap-3">
-                <VerifiedSeal size={22} />
+                <GameGlyph game={row.game} size={22} className="text-accent" />
                 <div>
                   <p className="font-display text-lead font-bold text-paper">
                     {row.game} — in review

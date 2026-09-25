@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         Log in
       </h1>
       <p className="mt-1.5 mb-7 text-body text-muted">
-        Welcome back. Your squad is waiting.
+        Welcome back. Find your next match.
       </p>
 
       <LoginForm next={typeof next === "string" ? next : undefined} />

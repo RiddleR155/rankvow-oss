@@ -18,7 +18,10 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
   const next = searchParams.get("next");
-  const destination = next?.startsWith("/") ? next : "/browse";
+  const destination =
+    next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
+      ? next
+      : "/browse";
 
   if (!code) {
     return NextResponse.redirect(`${origin}/login?error=link_invalid`);

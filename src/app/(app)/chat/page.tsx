@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { requireProfile } from "@/lib/auth";
 import { getBlockedIds } from "@/lib/safety";
+import { credentialKey, getVerifiedRankMap } from "@/lib/credentials";
 import { timeAgo } from "@/lib/time";
 import type { MessageRow, ProfileRow } from "@/lib/database.types";
 import { Avatar } from "@/components/Avatar";
@@ -23,7 +24,7 @@ type Participant = {
   user_id: string;
   profile: Pick<
     ProfileRow,
-    "id" | "username" | "avatar_url" | "rank" | "is_verified"
+    "id" | "username" | "avatar_url" | "rank" | "is_verified" | "main_game"
   > | null;
 };
 
@@ -44,17 +45,17 @@ export default async function ChatListPage() {
         <BlankRecord
           title="No conversations yet"
           body="A thread opens as soon as you accept a request, or someone accepts yours. That's where you swap IGNs and sort out the lobby."
-          action={<ButtonLink href="/browse">Browse squads</ButtonLink>}
+          action={<ButtonLink href="/browse">Find players</ButtonLink>}
         />
       </div>
     );
   }
 
-  const [{ data: participantRows }, { data: messageRows }] = await Promise.all([
+  const [{ data: participantRows }, { data: messageRows }, { data: threadRows }] = await Promise.all([
     supabase
       .from("chat_participants")
       .select(
-        "thread_id, user_id, profile:profiles!chat_participants_user_id_fkey(id, username, avatar_url, rank, is_verified)",
+        "thread_id, user_id, profile:profiles!chat_participants_user_id_fkey(id, username, avatar_url, rank, is_verified, main_game)",
       )
       .in("thread_id", threadIds),
     supabase
@@ -63,9 +64,35 @@ export default async function ChatListPage() {
       .in("thread_id", threadIds)
       .order("created_at", { ascending: false })
       .limit(200),
+    supabase
+      .from("chat_threads")
+      .select("id, post:lfg_posts!chat_threads_lfg_post_id_fkey(game)")
+      .in("id", threadIds),
   ]);
 
   const participants = (participantRows ?? []) as unknown as Participant[];
+  const verifiedRanks = await getVerifiedRankMap(
+    supabase,
+    participants.map((row) => row.user_id),
+  );
+  const gameByThread = new Map(
+    (threadRows ?? []).map((row) => [
+      row.id,
+      (row as unknown as { post: { game: string } | null }).post?.game ?? null,
+    ]),
+  );
+  function rankForGame(profile: Participant["profile"], game: string | null) {
+    if (!profile || !game) return { rank: null, verified: false };
+    if (profile.main_game === game) {
+      const approved = verifiedRanks.get(credentialKey(profile.id, game));
+      return {
+        rank: profile.rank,
+        verified: Boolean(profile.is_verified && approved === profile.rank),
+      };
+    }
+    const rank = verifiedRanks.get(credentialKey(profile.id, game)) ?? null;
+    return { rank, verified: Boolean(rank) };
+  }
   // A blocked person should not linger in the list, even though RLS already
   // stops any new message passing between you.
   const blocked = await getBlockedIds(supabase, user.id);
@@ -81,6 +108,7 @@ export default async function ChatListPage() {
   const threads = threadIds
     .map((threadId) => ({
       threadId,
+      game: gameByThread.get(threadId) ?? null,
       others: participants.filter(
         (row) => row.thread_id === threadId && row.user_id !== user.id,
       ),
@@ -142,9 +170,17 @@ export default async function ChatListPage() {
             </div>
             <div className="slab mt-4 space-y-1.5 px-3 py-2.5">
               <Spec label="Ranks">
-                {threads[0].others
-                  .map((row) => row.profile?.rank ?? "Unranked")
-                  .join(" · ")}
+                <span className="flex flex-wrap gap-x-3 gap-y-1">
+                  {threads[0].others.map((row) => {
+                    const readout = rankForGame(row.profile, threads[0].game);
+                    return (
+                      <span key={row.user_id} className="inline-flex items-center gap-1">
+                        {readout.rank ?? "Unranked"}
+                        {readout.verified && <VerifiedSeal size={13} />}
+                      </span>
+                    );
+                  })}
+                </span>
               </Spec>
             </div>
           </Record>
@@ -152,7 +188,7 @@ export default async function ChatListPage() {
       )}
 
       <ul className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-        {threads.slice(1).map(({ threadId, others, last }, index) => {
+        {threads.slice(1).map(({ threadId, game, others, last }, index) => {
           return (
             <li key={threadId}>
               <Link href={`/chat/${threadId}`} className="block">
@@ -179,7 +215,7 @@ export default async function ChatListPage() {
                             className="inline-flex items-center gap-1"
                           >
                             {row.profile?.username ?? "unknown"}
-                            {row.profile?.is_verified && (
+                            {rankForGame(row.profile, game).verified && (
                               <VerifiedSeal size={13} />
                             )}
                           </span>

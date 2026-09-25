@@ -6,10 +6,10 @@ import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth";
 import {
   DEFAULT_GAME,
-  defaultRank,
   isGame,
   isRank,
   isSquadGame,
+  maxPlayersNeeded,
   rankIndex,
 } from "@/lib/ranks";
 import { POST_LANGUAGES } from "@/lib/constants";
@@ -44,8 +44,8 @@ export async function createLfgPost(
     ? Number(text(formData, "players_needed") ?? "1")
     : 1;
 
-  if (players !== 1 && players !== 2) {
-    return { error: "A squad is three players — you need one or two more." };
+  if (!Number.isInteger(players) || players < 1 || players > maxPlayersNeeded(game)) {
+    return { error: `Pick between 1 and ${maxPlayersNeeded(game)} players for ${game}.` };
   }
   if (!POST_LANGUAGES.includes(language as (typeof POST_LANGUAGES)[number])) {
     return { error: "Pick a language." };
@@ -81,32 +81,4 @@ export async function createLfgPost(
 
   revalidatePath("/browse");
   redirect(`/browse?game=${encodeURIComponent(game)}`);
-}
-
-/**
- * Switch the profile's game and go straight to verification.
- *
- * A profile carries one game and one rank, so posting for the other game means
- * moving the profile across. Doing it in one action beats sending someone to
- * the edit form and back — they still pick their real rank on the verify
- * screen, and an approval overwrites whatever placeholder we set here.
- */
-export async function switchMainGame(formData: FormData) {
-  const { supabase, user } = await requireProfile();
-
-  const game = text(formData, "game");
-  if (!isGame(game)) return;
-
-  const { error } = await supabase
-    .from("profiles")
-    .update({ main_game: game, rank: defaultRank(game) })
-    .eq("id", user.id);
-
-  if (error) {
-    throw new Error(`Couldn't switch to ${game}: ${error.message}`);
-  }
-
-  revalidatePath("/profile");
-  revalidatePath("/create");
-  redirect("/verify?from=switch");
 }

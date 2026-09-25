@@ -20,16 +20,22 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 export function VerifyForm({
   currentGame,
   currentRank,
+  initialGame,
   pendingGames = [],
 }: {
   currentGame: string;
   currentRank: string | null;
+  initialGame: string;
   /** Games already waiting on review — one pending submission each. */
   pendingGames?: string[];
 }) {
   const [state, formAction] = useActionState(submitVerification, idleState);
-  const [game, setGame] = useState(currentGame);
-  const [rank, setRank] = useState(currentRank ?? defaultRank(currentGame));
+  const [game, setGame] = useState(initialGame);
+  const [rank, setRank] = useState(
+    initialGame === currentGame
+      ? (currentRank ?? defaultRank(initialGame))
+      : defaultRank(initialGame),
+  );
 
   function pickGame(next: string) {
     setGame(next);
@@ -73,7 +79,7 @@ export function VerifyForm({
                 ? "Step 2 — your rank screen"
                 : "Step 2 — send the shot"}
             </p>
-            <ScreenshotPicker />
+            <ScreenshotPicker key={game} game={game} />
           </div>
 
           {twoShots && (
@@ -87,6 +93,9 @@ export function VerifyForm({
                 screens.
               </p>
               <ScreenshotPicker
+                key={`${game}-challenge`}
+                game={game}
+                purpose="challenge"
                 name="challenge_screenshot_url"
                 hashName={null}
               />

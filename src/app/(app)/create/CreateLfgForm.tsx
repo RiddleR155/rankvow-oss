@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 
-import { createLfgPost, switchMainGame } from "./actions";
+import { createLfgPost } from "./actions";
 import { idleState } from "@/lib/action-state";
 import {
   isSquadGame,
@@ -92,12 +92,14 @@ export function CreateLfgForm({
   myGame,
   myRank,
   verifiedGames,
+  credentialRanks,
   me,
 }: {
   myGame: string;
   myRank: string | null;
   /** Games this user has at least submitted a verification for. */
   verifiedGames: string[];
+  credentialRanks: Record<string, string>;
   /** Just enough of the poster to render the live preview faithfully. */
   me: {
     username: string | null;
@@ -124,7 +126,10 @@ export function CreateLfgForm({
 
   function pickGame(next: string) {
     setGame(next);
-    const range = defaultRange(next, next === myGame ? myRank : null);
+    const range = defaultRange(
+      next,
+      next === myGame ? myRank : (credentialRanks[next] ?? null),
+    );
     setMinRank(range.min);
     setMaxRank(range.max);
     // Mic matters mid-match in a squad game; in 1v1 it is optional.
@@ -137,8 +142,8 @@ export function CreateLfgForm({
   const canPost = verifiedGames.includes(game);
   const rangeInverted = rankIndex(game, minRank) > rankIndex(game, maxRank);
 
-  // The gate lives outside the post form: a form can't be nested inside
-  // another, and switching games is its own action, not part of posting.
+  // Verification is per game. The other game never requires switching
+  // the profile's main game first.
   if (!canPost) {
     return (
       <div className="space-y-6">
@@ -151,28 +156,20 @@ export function CreateLfgForm({
             Verify your {game} rank first
           </p>
           <p className="mx-auto mt-2 max-w-sm text-body text-muted">
-            One screenshot of your {game} rank screen unlocks posting. It
-            doesn&apos;t have to be approved yet — this is what stops the
-            listings filling up with fake ranks.
+            Submit your {game} rank evidence before posting. Valorant needs
+            two screenshots. A reviewer checks the evidence before your rank
+            earns the gold seal.
           </p>
 
           <div className="mt-5 flex flex-col items-center gap-3">
-            {game === myGame ? (
-              <ButtonLink href="/verify">Submit a screenshot</ButtonLink>
-            ) : (
-              <form action={switchMainGame}>
-                <input type="hidden" name="game" value={game} />
-                <SubmitButton pendingLabel="Switching…">
-                  Switch to {game} and verify
-                </SubmitButton>
-              </form>
-            )}
+            <ButtonLink href={`/verify?game=${encodeURIComponent(game)}`}>
+              Verify {game}
+            </ButtonLink>
 
             {game !== myGame && (
               <p className="mx-auto max-w-sm text-caption text-muted">
-                Your profile is set to {myGame}. A profile carries one game at a
-                time — you&apos;ll pick your real {game} rank on the next
-                screen.
+                Your {myGame} profile stays as it is. You can verify {game}
+                separately.
               </p>
             )}
           </div>
@@ -182,6 +179,13 @@ export function CreateLfgForm({
   }
 
   // Everything below is only reachable once the game is verified.
+  const previewRank =
+    game === myGame ? myRank : (credentialRanks[game] ?? null);
+  const previewVerified =
+    game === myGame
+      ? Boolean(me.verified && myRank && credentialRanks[game] === myRank)
+      : Boolean(credentialRanks[game]);
+
   const preview = (
     <LivePreview
       game={game}
@@ -195,8 +199,8 @@ export function CreateLfgForm({
       note={note}
       username={me.username}
       avatarUrl={me.avatarUrl}
-      rank={myRank}
-      verified={me.verified}
+      rank={previewRank}
+      verified={previewVerified}
       city={me.city}
     />
   );

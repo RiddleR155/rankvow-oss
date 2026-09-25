@@ -19,6 +19,7 @@ export function ProfileView({
   action,
   hit = false,
   credentials = [],
+  approvedCurrentRank = null,
 }: {
   profile: ProfileRow;
   action?: ReactNode;
@@ -26,6 +27,7 @@ export function ProfileView({
   hit?: boolean;
   /** Every game this player has been verified in, newest approval first. */
   credentials?: Credential[];
+  approvedCurrentRank?: string | null;
 }) {
   const squad = isSquadGame(profile.main_game);
 
@@ -66,11 +68,24 @@ export function ProfileView({
         <RankReadout
           game={profile.main_game}
           rank={profile.rank}
-          verified={profile.is_verified}
+          verified={Boolean(
+            profile.is_verified &&
+              profile.rank &&
+              approvedCurrentRank === profile.rank,
+          )}
           size="lg"
           hit={hit}
         />
       </div>
+
+      {approvedCurrentRank &&
+        profile.rank &&
+        approvedCurrentRank !== profile.rank && (
+          <p className="mt-3 border-l-2 border-accent/60 pl-3 text-caption text-muted">
+            Current {profile.main_game} rank is not verified. Last approved
+            rank: {approvedCurrentRank}.
+          </p>
+        )}
 
       {credentials.length > 0 && (
         <Credentials

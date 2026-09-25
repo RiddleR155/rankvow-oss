@@ -25,7 +25,11 @@ export async function signIn(
     return { error: error.message };
   }
 
-  redirect(next && next.startsWith("/") ? next : "/browse");
+  const safeNext =
+    next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
+      ? next
+      : "/browse";
+  redirect(safeNext);
 }
 
 export async function signUp(

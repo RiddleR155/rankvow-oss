@@ -104,10 +104,10 @@ export default async function LandingPage() {
               className="rise mt-7 max-w-xl text-lead text-muted"
               style={{ "--d": "700ms" } as CSSProperties}
             >
-              Rank is a broken signal when boosting is normal. Rankvow checks it
-              against a challenge only you can complete, then puts you in front
-              of players at your level — an opponent in Tekken, a team in
-              Valorant.
+              Rank is a broken signal when boosting is normal. Rankvow uses a
+              fresh in-game challenge and human review to check it, then helps
+              you find players at your level — an opponent in Tekken, a team
+              in Valorant.
             </p>
 
             <div
@@ -158,8 +158,8 @@ export default async function LandingPage() {
               <p className="mt-3 max-w-md text-body text-muted">
                 Every other mark in Rankvow is violet. The stamp is the only
                 gold thing on the page, it is only ever applied after a person
-                has checked your evidence — and it can be taken back if the
-                people you play with say it does not hold up.
+                has checked your evidence. If players dispute a rank after a match,
+                a person reviews it again.
               </p>
             </div>
 
@@ -178,8 +178,8 @@ export default async function LandingPage() {
               <div className="slab mt-5 space-y-1.5 px-3 py-2.5">
                 <Spec label="Checked by">A person</Spec>
                 <Spec label="Evidence">Rank + challenge</Spec>
-                <Spec label="Expires">On rank change</Spec>
-                <Spec label="Revoked">On dispute</Spec>
+                <Spec label="Decision">Human review</Spec>
+                <Spec label="Dispute">Human recheck</Spec>
               </div>
             </Record>
           </section>
@@ -241,11 +241,11 @@ export default async function LandingPage() {
           {/* CLOSE */}
           <section className="mt-24 border-t border-line pt-14 text-center">
             <h2 className="font-display text-title leading-tight font-bold text-paper sm:text-display">
-              Someone is online right now
+              Find who is online when you play
             </h2>
             <p className="mx-auto mt-3 max-w-md text-body text-muted">
-              Make a profile, clear the challenge once, and you are on a board
-              of verified players who are actually at their desks.
+              Make a profile, verify your rank, and find players who are
+              online when you are ready to play.
             </p>
             <div className="mt-7 flex justify-center">
               <ButtonLink href="/signup" size="lg" className="min-w-52">

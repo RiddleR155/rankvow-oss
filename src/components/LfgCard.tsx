@@ -72,7 +72,7 @@ export function LfgCard({
     ? (poster?.rank ?? null)
     : (verifiedRank ?? null);
   const posterVerified = posterOnThisGame
-    ? Boolean(poster?.is_verified)
+    ? Boolean(poster?.is_verified && posterRank && verifiedRank === posterRank)
     : Boolean(verifiedRank);
 
   const showRank = Boolean(posterRank);

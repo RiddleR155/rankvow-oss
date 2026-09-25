@@ -15,7 +15,7 @@ export default function SignupPage() {
         Create your record
       </h1>
       <p className="mt-1.5 mb-7 text-body text-muted">
-        One game. Real ranks. Takes about a minute.
+        Build your profile, then verify the games you play.
       </p>
 
       <SignupForm />

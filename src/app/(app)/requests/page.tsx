@@ -98,6 +98,26 @@ export default async function RequestsPage() {
     .limit(100);
 
   const rows = (data ?? []) as unknown as Row[];
+  const acceptedPostIds = [
+    ...new Set(
+      rows
+        .filter((row) => row.status === "accepted")
+        .map((row) => row.lfg_post_id),
+    ),
+  ];
+  const threadsByPost = new Map<string, string>();
+  if (acceptedPostIds.length > 0) {
+    const { data: threads } = await supabase
+      .from("chat_threads")
+      .select("id, lfg_post_id")
+      .in("lfg_post_id", acceptedPostIds);
+    for (const thread of threads ?? []) {
+      if (thread.lfg_post_id) threadsByPost.set(thread.lfg_post_id, thread.id);
+    }
+  }
+  const chatHref = (postId: string) =>
+    threadsByPost.has(postId) ? `/chat/${threadsByPost.get(postId)}` : "/chat";
+
   const incoming = rows.filter((row) => row.responder_id !== user.id);
   const outgoing = rows.filter((row) => row.responder_id === user.id);
 
@@ -132,7 +152,11 @@ export default async function RequestsPage() {
   ) {
     if (!person || !game) return { rank: null, verified: false };
     if (person.main_game === game) {
-      return { rank: person.rank, verified: person.is_verified };
+      const approved = verifiedRanks.get(credentialKey(person.id, game));
+      return {
+        rank: person.rank,
+        verified: Boolean(person.is_verified && approved === person.rank),
+      };
     }
     const proven = verifiedRanks.get(credentialKey(person.id, game)) ?? null;
     return { rank: proven, verified: Boolean(proven) };
@@ -264,7 +288,11 @@ export default async function RequestsPage() {
                         <>
                           <StatusPill status={row.status} />
                           {row.status === "accepted" && (
-                            <ButtonLink href="/chat" variant="ghost" size="sm">
+                            <ButtonLink
+                              href={chatHref(row.lfg_post_id)}
+                              variant="ghost"
+                              size="sm"
+                            >
                               Open chat
                             </ButtonLink>
                           )}
@@ -284,8 +312,8 @@ export default async function RequestsPage() {
           {outgoing.length === 0 ? (
             <BlankRecord
               title="You haven't asked to join anyone"
-              body="Find an open squad whose rank range fits yours and send a request. Verified players get answered fastest."
-              action={<ButtonLink href="/browse">Browse squads</ButtonLink>}
+              body="Find an open listing whose rank range fits yours and send a request. Verified players get answered fastest."
+              action={<ButtonLink href="/browse">Find players</ButtonLink>}
             />
           ) : (
             <ul className="space-y-4">
@@ -334,7 +362,7 @@ export default async function RequestsPage() {
 
                     {row.status === "accepted" && (
                       <div className="mt-4">
-                        <ButtonLink href="/chat" size="sm">
+                        <ButtonLink href={chatHref(row.lfg_post_id)} size="sm">
                           Open chat
                         </ButtonLink>
                       </div>
