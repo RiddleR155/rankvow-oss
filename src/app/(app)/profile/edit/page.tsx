@@ -16,7 +16,7 @@ export default async function EditProfilePage() {
       <ScreenHeader
         kicker="Amend record"
         title="Edit profile"
-        subtitle="This is what squads see before they invite you."
+        subtitle="This is what players see before they connect with you."
       />
       <EditProfileForm profile={profile} handles={handles} />
     </div>

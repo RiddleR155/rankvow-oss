@@ -30,7 +30,7 @@ export default async function OnboardingPage() {
         <ScreenHeader
           kicker="New record"
           title="Set up your profile"
-          subtitle="This is what squads see before they invite you."
+          subtitle="This is what players see before they connect with you."
         />
       </div>
 

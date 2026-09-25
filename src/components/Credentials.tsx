@@ -15,10 +15,12 @@ import { VerifiedSeal } from "@/components/ui/VerifiedSeal";
 export function Credentials({
   credentials,
   currentGame,
+  currentRank,
   className,
 }: {
   credentials: Credential[];
   currentGame?: string | null;
+  currentRank?: string | null;
   className?: string;
 }) {
   if (credentials.length === 0) return null;
@@ -65,8 +67,10 @@ export function Credentials({
               <VerifiedSeal size={15} breathe={false} />
 
               <span className="w-full font-mono text-[0.625rem] tracking-wide text-faint uppercase sm:w-auto">
-                {current ? (
-                  <span className="text-accent-lite">Currently playing</span>
+                {current && currentRank && currentRank !== credential.rank ? (
+                  <span className="text-accent-lite">Last approved rank</span>
+                ) : current ? (
+                  <span className="text-accent-lite">Main game</span>
                 ) : credential.verifiedAt ? (
                   <span suppressHydrationWarning>
                     {timeAgo(credential.verifiedAt)}

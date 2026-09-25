@@ -91,6 +91,7 @@ export function ProfileView({
         <Credentials
           credentials={credentials}
           currentGame={profile.main_game}
+          currentRank={profile.rank}
           className="mt-6 border-t border-line pt-5"
         />
       )}

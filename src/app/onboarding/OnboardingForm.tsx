@@ -67,7 +67,7 @@ export function OnboardingForm() {
 
       <Field
         label="Your game"
-        hint="One game per profile — you can switch later."
+        hint="Pick your main game. You can verify another one later."
       >
         <GameSelect name="main_game" value={game} onChange={pickGame} />
       </Field>

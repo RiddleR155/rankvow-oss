@@ -105,6 +105,7 @@ export default async function VerifyPage({
               <Credentials
                 credentials={credentials}
                 currentGame={profile.main_game}
+                currentRank={profile.rank}
               />
             </Record>
           )}

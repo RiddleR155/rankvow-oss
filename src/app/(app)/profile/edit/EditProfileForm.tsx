@@ -69,7 +69,7 @@ export function EditProfileForm({
         />
       </Field>
 
-      <Field label="Your game" hint="One game per profile.">
+      <Field label="Your game" hint="Choose your main game. You can verify both separately.">
         <GameSelect name="main_game" value={game} onChange={pickGame} />
       </Field>
 

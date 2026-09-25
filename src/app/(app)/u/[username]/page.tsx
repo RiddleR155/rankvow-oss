@@ -64,6 +64,7 @@ export default async function PublicProfilePage({
               <Credentials
                 credentials={credentials}
                 currentGame={profile.main_game}
+                currentRank={profile.rank}
               />
             </Record>
           )}
