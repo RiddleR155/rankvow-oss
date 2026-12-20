@@ -20,20 +20,19 @@ Two rules that are easy to break by accident:
 1. **Gold (`--color-seal`) is only ever used for verification.** If gold starts
    appearing on ordinary UI, the verified badge stops meaning anything at a
    glance, which is the product's entire pitch. Interactive elements use
-   `--color-signal` (blue).
+   `--color-signal` (violet).
 2. **`src/lib/ranks.ts` and `public.rank_index(game, rank)` in
-   `supabase/migrations/0003_tekken.sql` must stay in lockstep.** The browse
+   `supabase/migrations/0012_valorant.sql` must stay in lockstep.** The browse
    filters depend on generated rank index columns derived from the SQL function;
    changing one ladder without the other silently breaks filtering.
 3. **Two energy levels, one hard boundary.** Marketing surfaces (landing,
    signup, login) are cinematic — animated backdrop, reticle cursor, entrance
    motion. Everything behind the login stays calm and low-cognitive-load. Never
    carry the backdrop, the cursor, or hero-scale motion into the app shell.
-4. **Never ship real game footage.** Apex and Tekken assets belong to
-   EA/Respawn and Bandai Namco. The hero backdrop is original canvas work and
+4. **Never ship real game footage.** Game assets belong to their respective rights holders. The hero backdrop is original canvas work and
    must stay that way.
-5. **Games differ by mechanic, not by disabled fields.** Apex is squads,
-   Tekken is 1v1. Fields that don't apply are absent, not greyed out.
+5. **Games differ by mechanic, not by disabled fields.** Valorant is squads,
+   Tekken is 1v1. Apex is a retired, compatibility-only game. Fields that don't apply are absent, not greyed out.
 6. **Never render a poster's live profile rank under a post's game.** A
    profile carries one current game; a listing carries its own. Use
    `getVerifiedRankMap()` from `lib/credentials.ts` to answer "what has a human

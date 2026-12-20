@@ -16,6 +16,17 @@ Two games, two different mechanics on shared infrastructure:
 
 Next.js (App Router) · Supabase (Postgres, Auth, Storage, Realtime) · Tailwind CSS · Vercel.
 
+## Project status
+
+Rankvow is an early-stage community project. The initial audience is Lahore;
+independent communities can run their own instance. Rank verification is
+human-reviewed, and the software is not an official game service or a guarantee
+of player skill.
+
+Contributions are welcome once the public release is approved. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for local development and
+[SECURITY.md](SECURITY.md) for responsible reporting.
+
 ---
 
 ## The loop this MVP delivers
@@ -32,6 +43,14 @@ Nothing else. See [Scope](#scope) below.
 
 ## Setup
 
+### Prerequisites
+
+- Node.js 24 LTS and npm (Node's built-in TypeScript support runs the unit tests).
+- A separate Supabase project you own for local development.
+- Git.
+
+Do not point a local development instance at the live Rankvow database.
+
 ### 1. Create the Supabase project
 
 1. Create a project at [supabase.com](https://supabase.com) (free tier is enough).
@@ -47,11 +66,15 @@ Nothing else. See [Scope](#scope) below.
    - `supabase/migrations/0009_public_card.sql` — the public credential card
    - `supabase/migrations/0010_squad_nights.sql` — scheduled play windows
    - `supabase/migrations/0011_match_confirmations.sql` — post-match confirmation
+   - `supabase/migrations/0012_valorant.sql` — Valorant and game requests
+   - `supabase/migrations/0013_fix_challenge_expiry.sql` — restore challenge expiry
 
-   All eleven are idempotent, so re-running them is safe.
+   Apply all thirteen migrations in numerical order to a fresh development
+   project. Rehearse migration changes outside production; do not assume
+   re-running migrations against existing production data is risk-free.
 3. Under **Authentication → Providers → Email**, decide whether to require email
-   confirmation. For testing with throwaway addresses, turning it off makes the
-   loop faster; the signup screen handles both cases.
+   confirmation. Keep email verification enabled for real deployments; configure
+   the local and deployed callback URLs in Supabase Auth.
 
 ### 2. Point the app at it
 
@@ -60,13 +83,15 @@ cp .env.example .env.local
 ```
 
 Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from
-**Project Settings → API**. The login screen tells you plainly if this step is
-missing.
+**Project Settings → API**. Set `NEXT_PUBLIC_SITE_URL` to your own origin (for
+local development, `http://localhost:3000`). The login screen explains if
+configuration is missing. Use the public/publishable or anon client key only;
+never expose a service-role key or commit `.env.local`.
 
 ### 3. Run it
 
 ```bash
-npm install && npm run dev
+npm ci && npm run dev
 ```
 
 ### 4. Make yourself the admin
@@ -113,10 +138,13 @@ than in the UI:
   puts the code in the profile comment. Valorant has no text on its career
   screen and its titles are owned items, so the code becomes the name of a
   crosshair profile — free text every account has, but on a different screen,
-  which is why Valorant alone submits two shots. Old, borrowed and downloaded
-  screenshots all fail.
-- **Every screenshot is fingerprinted.** An average hash is computed in the
-  browser, so the same image on two accounts is flagged to the reviewer.
+  which is why Valorant alone submits two shots. Requiring a current
+  challenge makes reuse of old or borrowed screenshots harder, but it is not
+  proof against manipulation or collusion.
+- **Submitted screenshots are fingerprinted when supported.** An average
+  hash is computed in the browser, so similar images may be flagged to the
+  reviewer. A perceptual hash is a heuristic, not proof of ownership or
+  tampering.
 - **Blocking is enforced in RLS**, symmetric, and covers listings, join
   requests and messages alike. Reporting allows one open report per pair.
 - **Contact handles are not public.** Discord/Steam/IGN live in their own table
@@ -142,14 +170,13 @@ about.
 - **Posting requires a submitted verification for that same game.** The insert
   policy on `lfg_posts` requires a `rank_verifications` row whose `game`
   matches. Approval is *not* required — this nudges adoption without
-  hard-blocking new players — but an Apex screenshot never unlocks Tekken
-  listings.
+  hard-blocking new players — but a Valorant screenshot never unlocks Tekken listings.
 - **Switching your main game clears the seal on your *current* rank**, for the
   same reason changing your rank does — but it does not erase what you already
   proved. Credibility is per game: `getCredentials()` reads every approved
   `rank_verifications` row (latest per game), so a profile shows a verified
-  Apex rank and a verified Tekken rank side by side, and an older Apex listing
-  keeps showing its author's verified Apex rank after they move to Tekken.
+  Valorant rank and a verified Tekken rank side by side. Legacy Apex records
+  remain in the database for compatibility but Apex is not selectable.
 - **Chat is participant-only**, enforced by a `security definer` helper so the
   policy can check membership without recursing on itself.
 - **Rank screenshots are private.** They live in a non-public bucket and are
@@ -170,8 +197,7 @@ full-bleed animated backdrop, a reticle cursor, staggered entrance motion, glow
 on the hero. This is the only place that gets to show off.
 
 The background is an **original looping video** — radar sweep, ping rings,
-particle field, perspective HUD grid, in navy and amber. Apex and Tekken
-footage belongs to EA/Respawn and Bandai Namco; using it on a live product is a
+particle field, perspective HUD grid, in navy and amber. Game footage and marks belong to their respective rights holders; using it on a live product is a
 real legal exposure, and a wallpaper site is not a commercial licence. So the
 loop is computed from scratch by `scripts/generate-hero-video.mjs`, which
 evaluates each frame as a distance field and pipes raw RGB straight into
@@ -213,8 +239,8 @@ entertained. Marketing-page intensity must not leak across that boundary.
   are monospace key/value pairs with dotted leaders (`.spec`), which reads far
   denser and more deliberate than a pile of pills.
 - **Rank intensity is meaningful.** Plain, then a glow, then a static foil
-  gradient, then a *moving* foil at the very top of each ladder. Apex turns up
-  at Platinum and peaks at Master/Predator; Tekken at the Ruler tiers, peaking
+  gradient, then a *moving* foil at the very top of each ladder. Valorant turns up
+  at Diamond and peaks at Immortal/Radiant; Tekken at the Ruler tiers, peaking
   from Tekken King up. See `rankIntensity()` in `src/lib/ranks.ts`.
 - **The stamp stays gold.** Everything interactive is violet, so gold is
   unmistakably the trust marker. It is drawn as a rubber-stamp impression —
@@ -273,10 +299,10 @@ once appeared on an Apex card:
 `LfgCard` therefore shows the poster's rank and seal only while
 `profile.main_game === post.game`. On top of that, switching your main game
 retires your open listings for the old one (`0004_stale_posts.sql`), because
-that listing is dead anyway — you are not looking for an Apex squad any more.
+that listing is no longer relevant to the player’s current game.
 
 `src/lib/ranks.ts` and the two-argument `rank_index(game, rank)` SQL function in
-`0003_tekken.sql` must stay in lockstep: browse filtering uses generated
+`0012_valorant.sql` must stay in lockstep (the earlier migrations are history): browse filtering uses generated
 `min_rank_idx` / `max_rank_idx` columns derived from that function.
 
 Tekken reshuffles its ranked ladder between seasons. Only tier **names** are
@@ -290,8 +316,9 @@ and nothing else.
 npm run dev      # dev server
 npm run build    # production build (also typechecks)
 npm run lint     # eslint
+npm test         # dependency-free rank, challenge and hash regression tests
 npm run icons    # regenerate PWA icons from the ping mark
-npm run video    # re-render the hero loop (needs the ffmpeg-static dev dep)
+npm run video    # re-render the hero loop (optional; ffmpeg-static required)
 ```
 
 ## Scope
@@ -306,3 +333,15 @@ Adding Tekken 8 meant a second game inside the existing loop. It did not
 reopen scope on anything else, and a third game would be the same shape: a new
 rank ladder, a new entry in `GAMES`, and whatever mechanic differences that
 game genuinely needs — never a generic form with irrelevant fields greyed out.
+
+
+## License and external assets
+
+The repository is being prepared for an open-source release. MIT is the
+proposed license for original source code and documentation, pending owner
+approval; the proposed text is in [docs/LICENSE-MIT.proposed.txt](docs/LICENSE-MIT.proposed.txt).
+No public license has been activated by this preparation branch. Game names,
+brand marks, third-party components and externally sourced media are not
+licensed by the project's proposed MIT terms. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the
+[public-release checklist](docs/RELEASE_CHECKLIST.md).
