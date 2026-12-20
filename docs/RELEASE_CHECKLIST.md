@@ -15,7 +15,7 @@ Keep the repository private until the owner approves release. Do not treat this 
 - [ ] Check all refs, commit history and release artifacts for secrets, personal data and proprietary files; rotate any exposed credentials.
 - [ ] Review commit author metadata and older removed media files. Obtain any necessary permissions or arrange a separately approved history cleanup.
 - [ ] Confirm ownership and redistribution rights for source, generated assets and historical content. Review [third-party notices](../THIRD_PARTY_NOTICES.md).
-- [ ] Obtain owner approval for the proposed MIT license and copyright attribution. Move the approved license text to root `LICENSE`, remove the draft status in the README, and re-review the final tree.
+- [x] Owner approved the MIT license and copyright attribution. License text is in root `LICENSE`; README and related documentation are updated.
 - [ ] Review private issues, pull requests, GitHub Actions logs, releases and repository settings; public visibility can expose historical information.
 - [ ] Confirm that the production database, privileged keys and real user records will not be shared.
 

@@ -337,11 +337,9 @@ game genuinely needs — never a generic form with irrelevant fields greyed out.
 
 ## License and external assets
 
-The repository is being prepared for an open-source release. MIT is the
-proposed license for original source code and documentation, pending owner
-approval; the proposed text is in [docs/LICENSE-MIT.proposed.txt](docs/LICENSE-MIT.proposed.txt).
-No public license has been activated by this preparation branch. Game names,
-brand marks, third-party components and externally sourced media are not
-licensed by the project's proposed MIT terms. See
+The original source code and associated documentation are licensed under the
+[MIT License](LICENSE), as approved by the project owner. Game names, brand
+marks, third-party components and externally sourced media retain their
+respective rights and are not licensed under the project's MIT terms. See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the
 [public-release checklist](docs/RELEASE_CHECKLIST.md).
